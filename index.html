@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0b3b24">
-<title>المصحف والموسوعة الإسلامية الشاملة — صدقة جارية</title>
+<title>المصحف والموسوعة الإسلامية الشاملة v2.0 — صدقة جارية</title>
 <script src="quran_offline_data.js"></script>
 <script src="islamic_library_full.js"></script>
 <style>
@@ -30,23 +30,28 @@
   body {
     margin: 0; background: var(--bg); color: var(--text);
     font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-    padding-bottom: 75px; transition: 0.25s;
+    padding-bottom: 78px; transition: 0.25s;
   }
   .top-app-bar {
     background: linear-gradient(135deg, #072617, var(--primary));
-    color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 500;
+    color: #fff; padding: 11px 14px; position: sticky; top: 0; z-index: 500;
     border-bottom: 3px solid var(--gold);
     display: flex; justify-content: space-between; align-items: center;
   }
-  .app-title { font-size: 18px; font-weight: bold; color: #fde68a; }
-  .top-actions { display: flex; gap: 6px; }
+  .app-title { font-size: 17px; font-weight: bold; color: #fde68a; }
+  .top-actions { display: flex; gap: 5px; }
   .icon-btn {
     background: rgba(255,255,255,0.12); color: #fff; border: 1px solid var(--gold);
-    border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: bold; cursor: pointer;
+    border-radius: 8px; padding: 6px 9px; font-size: 12.5px; font-weight: bold; cursor: pointer;
+  }
+  .hijri-bar {
+    background: #145335; color: #fde68a; text-align: center;
+    padding: 5px 10px; font-size: 12.5px; font-weight: bold;
+    border-bottom: 1px solid var(--gold);
   }
   .sadaqah-strip {
     background: var(--gold-soft); color: #78350f; text-align: center;
-    padding: 7px 10px; font-size: 12.5px; font-weight: bold;
+    padding: 6px 10px; font-size: 12px; font-weight: bold;
     border-bottom: 1.5px solid var(--gold); line-height: 1.5;
   }
   body.dark-mode .sadaqah-strip { background: #1e293b; color: #fde68a; }
@@ -58,47 +63,55 @@
   .page.active { display: block; }
   .hero-card {
     background: linear-gradient(135deg, var(--primary), var(--primary-light));
-    color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px;
     border: 2px solid var(--gold);
   }
-  .hero-card h2 { margin: 0 0 6px 0; color: #fde68a; font-size: 20px; }
-  .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+  .bookmark-banner {
+    background: rgba(212, 175, 55, 0.2); border: 1.5px solid var(--gold);
+    border-radius: 12px; padding: 10px 12px; margin-top: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 14px; }
   .menu-card {
     background: var(--card); border: 1.5px solid var(--border);
     border-bottom: 4px solid var(--gold); border-radius: 14px;
-    padding: 18px 12px; text-align: center; cursor: pointer;
+    padding: 15px 10px; text-align: center; cursor: pointer;
   }
-  .menu-card span { font-size: 32px; display: block; margin-bottom: 6px; }
-  .menu-card strong { font-size: 15px; color: var(--primary); display: block; }
+  .menu-card span { font-size: 30px; display: block; margin-bottom: 5px; }
+  .menu-card strong { font-size: 14.5px; color: var(--primary); display: block; }
   body.dark-mode .menu-card strong { color: #fde68a; }
   .search-input {
-    width: 100%; padding: 11px 14px; border: 1.5px solid var(--gold);
-    border-radius: 12px; font-size: 15px; background: var(--card);
-    color: var(--text); margin-bottom: 12px;
+    width: 100%; padding: 10px 14px; border: 1.5px solid var(--gold);
+    border-radius: 12px; font-size: 14.5px; background: var(--card);
+    color: var(--text); margin-bottom: 10px;
   }
   .surah-row {
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 12px 14px; margin-bottom: 8px; display: flex;
+    padding: 11px 14px; margin-bottom: 8px; display: flex;
     justify-content: space-between; align-items: center; cursor: pointer;
   }
   .surah-badge {
     background: var(--primary); color: #fde68a; border: 1.5px solid var(--gold);
-    width: 34px; height: 34px; border-radius: 50%; display: inline-flex;
+    width: 32px; height: 32px; border-radius: 50%; display: inline-flex;
     align-items: center; justify-content: center; font-weight: bold; margin-left: 10px;
   }
-  .reader-box { background: var(--card); border: 2px solid var(--gold); border-radius: 16px; padding: 16px; }
+  .reader-box { background: var(--card); border: 2px solid var(--gold); border-radius: 16px; padding: 15px; }
   .surah-title-frame {
     text-align: center; background: rgba(212, 175, 55, 0.15);
     border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px; margin-bottom: 14px;
   }
-  .surah-title-frame h2 { margin: 0; font-family: 'Traditional Arabic', serif; font-size: 30px; color: var(--primary); }
+  .surah-title-frame h2 { margin: 0; font-family: 'Traditional Arabic', serif; font-size: 29px; color: var(--primary); }
   body.dark-mode .surah-title-frame h2 { color: #fde68a; }
-  .bismillah { text-align: center; font-family: 'Traditional Arabic', serif; font-size: 28px; color: var(--gold); margin: 10px 0 16px 0; }
+  .bismillah { text-align: center; font-family: 'Traditional Arabic', serif; font-size: 27px; color: var(--gold); margin: 10px 0 14px 0; }
   .quran-text {
     font-family: 'Traditional Arabic', 'Amiri', serif; font-size: 28px;
     line-height: 2.35; text-align: justify; color: var(--quran-text);
   }
-  .ayah-item { cursor: pointer; border-radius: 6px; padding: 0 2px; }
+  .ayah-item { cursor: pointer; border-radius: 6px; padding: 1px 3px; transition: background 0.3s; }
+  .ayah-item.bookmarked-ayah {
+    background: rgba(212, 175, 55, 0.42);
+    border-bottom: 2.5px solid #b45309;
+  }
   .ayah-num {
     display: inline-block; font-family: 'Segoe UI', sans-serif; font-size: 13px;
     background: rgba(212, 175, 55, 0.25); color: var(--primary);
@@ -114,23 +127,32 @@
   .content-card {
     background: var(--card); border: 1px solid var(--border);
     border-right: 5px solid var(--primary); border-radius: 12px;
-    padding: 16px; margin-bottom: 12px; line-height: 1.9;
+    padding: 15px; margin-bottom: 12px; line-height: 1.85;
   }
   .count-pill {
     background: var(--primary); color: #fde68a; border: 1.5px solid var(--gold);
-    padding: 8px 20px; border-radius: 25px; font-weight: bold; font-size: 14px;
+    padding: 8px 18px; border-radius: 25px; font-weight: bold; font-size: 13.5px;
     cursor: pointer; margin-top: 8px; display: inline-block;
   }
   .count-pill.completed { background: #15803d; color: #fff; opacity: 0.75; }
+  .prayer-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 15px; border-bottom: 1px solid var(--border); font-size: 16px; font-weight: bold;
+  }
+  .khatmah-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 14px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 8px;
+  }
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; height: 65px;
     background: var(--card); border-top: 2px solid var(--gold);
     display: flex; justify-content: space-around; align-items: center; z-index: 600;
   }
-  .nav-item { text-align: center; cursor: pointer; color: #64748b; font-size: 11.5px; font-weight: bold; flex: 1; }
+  .nav-item { text-align: center; cursor: pointer; color: #64748b; font-size: 11px; font-weight: bold; flex: 1; }
   .nav-item.active { color: var(--primary); }
   body.dark-mode .nav-item.active { color: #fde68a; }
-  .nav-item span { display: block; font-size: 20px; margin-bottom: 2px; }
+  .nav-item span { display: block; font-size: 19px; margin-bottom: 2px; }
   #tafsirModal {
     display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
     z-index: 9999; align-items: center; justify-content: center; padding: 15px;
@@ -147,45 +169,60 @@
 <div class="top-app-bar">
   <div class="app-title">📖 المصحف والموسوعة الإسلامية</div>
   <div class="top-actions">
+    <button class="icon-btn" onclick="goBookmark()">🔖 العلامة</button>
     <button class="icon-btn" onclick="changeFont(2)">أ+</button>
     <button class="icon-btn" onclick="changeFont(-2)">أ-</button>
     <button class="icon-btn" onclick="toggleDark()">🌙</button>
   </div>
 </div>
 
+<div class="hijri-bar" id="hijriDateBanner">📅 جاري ضبط التقويم الهجري...</div>
+
 <div class="sadaqah-strip">
   🤲 صدقة جارية على روحي — تطوير: <strong>أحمد صبري علي</strong> | للتواصل وطلب الإضافات:
   <a href="tel:01010292494">📞 01010292494</a>
 </div>
 
+<!-- 1. الصفحة الرئيسية -->
 <div id="page_home" class="page active">
   <div class="hero-card">
-    <h2>السلام عليكم ورحمة الله وبركاته</h2>
-    <p style="margin:0 0 12px 0; font-size:13.5px;">موسوعة إسلامية شاملة تعمل بالكامل بدون اتصال بالإنترنت (100% Offline)</p>
-    <button class="icon-btn" style="background:var(--gold); color:#072617;" onclick="resumeLastRead()">🔖 متابعة القراءة من آخر موضع</button>
+    <h2 style="margin:0 0 4px 0; color:#fde68a; font-size:19px;">السلام عليكم ورحمة الله وبركاته</h2>
+    <small>تطبيق إسلامي متكامل يعمل بالكامل بدون إنترنت (100% Offline)</small>
+    <div class="bookmark-banner">
+      <div id="bookmarkInfoText" style="font-size:13px; font-weight:bold;">🔖 العلامة المرجعية: لم يتم حفظ علامة بعد</div>
+      <button class="icon-btn" style="background:var(--gold); color:#072617;" onclick="goBookmark()">الانتقال للعلامة ◀</button>
+    </div>
   </div>
 
   <div class="menu-grid">
     <div class="menu-card" onclick="goPage('quran')"><span>📖</span><strong>القرآن الكريم كاملاً</strong><small>114 سورة + التفسير الميسر</small></div>
-    <div class="menu-card" onclick="goPage('search')"><span>🔍</span><strong>الباحث القرآني</strong><small>بحث شامل في آيات القرآن</small></div>
+    <div class="menu-card" onclick="goPage('khatmah')"><span>🎯</span><strong>متتبع ختمة القرآن</strong><small>جدول الختمة اليومي بالأجزاء</small></div>
+    <div class="menu-card" onclick="goPage('prayer')"><span>🕌</span><strong>أوقات الصلاة والقبلة</strong><small>حساب تلقائي بدون إنترنت</small></div>
     <div class="menu-card" onclick="goPage('azkar')"><span>📿</span><strong>حصن المسلم الكامل</strong><small>الصباح والمساء والنوم والصلاة</small></div>
-    <div class="menu-card" onclick="goPage('tasbih')"><span>🕌</span><strong>السبحة الإلكترونية</strong><small>عدّاد تسبيح ذكي وحفظ الإجمالي</small></div>
+    <div class="menu-card" onclick="goPage('tasbih')"><span>🧿</span><strong>السبحة الإلكترونية</strong><small>عدّاد تسبيح ذكي وحفظ الإجمالي</small></div>
     <div class="menu-card" onclick="goPage('hadith')"><span>📜</span><strong>الأربعون النووية كاملة</strong><small>الـ 42 حديثاً وشرحها</small></div>
     <div class="menu-card" onclick="goPage('names')"><span>✨</span><strong>أسماء الله الحسنى (99)</strong><small>الأسماء ومعانيها كاملة</small></div>
+    <div class="menu-card" onclick="goPage('zakat')"><span>💰</span><strong>حاسبة الزكاة الشرعية</strong><small>زكاة المال والذهب والفضة</small></div>
     <div class="menu-card" onclick="goPage('ruqyah')"><span>🛡️</span><strong>الرقية الشرعية الكاملة</strong><small>من القرآن والسنة الصحيحة</small></div>
-    <div class="menu-card" onclick="goPage('about')"><span>🤲</span><strong>عن التطبيق والمطور</strong><small>صدقة جارية وبيانات التواصل</small></div>
+    <div class="menu-card" onclick="goPage('search')"><span>🔍</span><strong>الباحث القرآني</strong><small>ابحث عن أي كلمة في القرآن</small></div>
   </div>
 </div>
 
+<!-- 2. فهرس المصحف -->
 <div id="page_quran" class="page">
-  <input type="text" id="surahSearch" class="search-input" placeholder="🔍 اكتب اسم السورة أو رقمها..." onkeyup="filterSurahList()">
+  <div style="display:flex; gap:8px; margin-bottom:10px;">
+    <input type="text" id="surahSearch" class="search-input" style="margin:0; flex:1;" placeholder="🔍 اكتب اسم السورة أو رقمها..." onkeyup="filterSurahList()">
+    <button class="icon-btn" style="background:var(--primary); white-space:nowrap;" onclick="goBookmark()">🔖 العلامة</button>
+  </div>
   <div id="surahListContainer"></div>
 </div>
 
+<!-- 3. قارئ السورة -->
 <div id="page_reader" class="page">
-  <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-    <button class="icon-btn" style="background:var(--primary);" onclick="goPage('quran')">🔙 فهرس السور</button>
-    <div style="display:flex; gap:6px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+    <button class="icon-btn" style="background:var(--primary);" onclick="goPage('quran')">🔙 الفهرس</button>
+    <button class="icon-btn" style="background:#b45309;" onclick="saveSurahTopBookmark()">🔖 حفظ بداية السورة كعلامة</button>
+    <div style="display:flex; gap:5px;">
       <button class="icon-btn" style="background:var(--primary);" onclick="prevSurah()">السابقة ◀</button>
       <button class="icon-btn" style="background:var(--primary);" onclick="nextSurah()">▶ التالية</button>
     </div>
@@ -193,19 +230,63 @@
   <div class="reader-box">
     <div class="surah-title-frame">
       <h2 id="readerSurahName">سورة الفاتحة</h2>
-      <small id="readerSurahMeta">اضغط على أي آية لعرض التفسير الميسر</small>
+      <small id="readerSurahMeta">اضغط على أي آية للتفسير أو لحفظ العلامة المرجعية عندها</small>
     </div>
     <div id="readerBismillah" class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
     <div id="readerAyahs" class="quran-text"></div>
   </div>
 </div>
 
-<div id="page_search" class="page">
-  <input type="text" id="ayahSearchInput" class="search-input" placeholder="🔍 اكتب كلمة للبحث في آيات القرآن الكريم...">
-  <button class="count-pill" style="width:100%; text-align:center; margin-top:0; margin-bottom:12px;" onclick="searchInQuran()">بحث في جميع سور القرآن</button>
-  <div id="searchResultsBox"></div>
+<!-- 4. متتبع ختمة القرآن -->
+<div id="page_khatmah" class="page">
+  <div class="content-card" style="border-color:var(--gold);">
+    <h3 style="margin-top:0; color:var(--primary);">🎯 جدول متابعة ختمة القرآن الكريم</h3>
+    <p style="font-size:13.5px;">اختر مدة الختمة لتحديد وردك اليومي وتابع إنجازك بالأجزاء الثلاثين:</p>
+    <select id="khatmahDays" class="search-input" onchange="renderKhatmah()">
+      <option value="30">ختمة في 30 يوماً (جزء واحد يومياً)</option>
+      <option value="15">ختمة في 15 يوماً (جزءان يومياً)</option>
+      <option value="60">ختمة في 60 يوماً (نصف جزء يومياً)</option>
+    </select>
+    <div id="khatmahProgressText" style="font-weight:bold; color:var(--primary); margin-bottom:8px;"></div>
+  </div>
+  <div id="khatmahListBox"></div>
 </div>
 
+<!-- 5. مواقيت الصلاة والقبلة -->
+<div id="page_prayer" class="page">
+  <div class="content-card" style="border-color:var(--gold);">
+    <h3 style="margin-top:0; color:var(--primary);">🕌 مواقيت الصلاة التقريبية واتجاه القبلة</h3>
+    <select id="citySelect" class="search-input" onchange="calcPrayerTimes()">
+      <option value="30.82|30.17">البحيرة (أبو المطامير ودمنهور)</option>
+      <option value="30.04|31.23">القاهرة والجيزة</option>
+      <option value="31.20|29.91">الإسكندرية</option>
+      <option value="30.78|31.00">الغربية والمنوفية</option>
+      <option value="31.04|31.37">الدقهلية والشرقية</option>
+      <option value="27.18|31.18">أسيوط وسوهاج</option>
+      <option value="25.68|32.63">الأقصر وأسوان</option>
+    </select>
+    <div id="prayerTimesBox"></div>
+    <div style="margin-top:14px; padding:12px; background:rgba(212,175,55,0.15); border-radius:10px; text-align:center;">
+      <strong>🧭 اتجاه القبلة من موقعك:</strong>
+      <div id="qiblaAngleText" style="font-size:20px; font-weight:bold; color:var(--primary); margin-top:4px;">136° باتجاه الجنوب الشرقي</div>
+    </div>
+  </div>
+</div>
+
+<!-- 6. حاسبة الزكاة -->
+<div id="page_zakat" class="page">
+  <div class="content-card" style="border-color:var(--gold);">
+    <h3 style="margin-top:0; color:var(--primary);">💰 حاسبة الزكاة الشرعية (2.5%)</h3>
+    <label style="font-size:13px; font-weight:bold;">إجمالي المدخرات النقدية أو قيمة الذهب المدخر (بالجنيه):</label>
+    <input type="number" id="zakatMoney" class="search-input" placeholder="أدخل المبلغ الإجمالي..." style="margin-top:6px;">
+    <label style="font-size:13px; font-weight:bold;">سعر جرام الذهب عيار 21 اليوم (لحساب النصاب - 85 جرام):</label>
+    <input type="number" id="goldPrice" class="search-input" value="4000" style="margin-top:6px;">
+    <button class="count-pill" style="width:100%; text-align:center;" onclick="calcZakat()">احسب مقدار الزكاة الواجبة</button>
+    <div id="zakatResultBox" style="margin-top:14px; font-size:16px; font-weight:bold; text-align:center;"></div>
+  </div>
+</div>
+
+<!-- 7. الأذكار -->
 <div id="page_azkar" class="page">
   <div class="cat-tabs">
     <button class="cat-btn active" onclick="loadAzkarCat('sabah', this)">☀️ أذكار الصباح</button>
@@ -218,9 +299,10 @@
   <div id="azkarCardsBox"></div>
 </div>
 
+<!-- 8. السبحة -->
 <div id="page_tasbih" class="page">
   <div class="content-card" style="text-align:center; border-color:var(--gold);">
-    <h3 style="margin-top:0; color:var(--primary);">🕌 السبحة الإلكترونية</h3>
+    <h3 style="margin-top:0; color:var(--primary);">🧿 السبحة الإلكترونية</h3>
     <select id="zekrPicker" class="search-input" style="font-weight:bold;">
       <option>سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ</option>
       <option>اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</option>
@@ -238,20 +320,17 @@
   </div>
 </div>
 
+<!-- 9. الأربعون النووية والأسماء والرقية والبحث -->
 <div id="page_hadith" class="page"><div id="hadithBox"></div></div>
 <div id="page_names" class="page"><div id="namesBox"></div></div>
 <div id="page_ruqyah" class="page"><div id="ruqyahBox"></div></div>
-
-<div id="page_about" class="page">
-  <div class="content-card" style="text-align:center; border-color:var(--gold);">
-    <h2 style="color:var(--primary);">🤲 صدقة جارية على روحي</h2>
-    <p style="font-size:16px;">نسأل الله العظيم أن يتقبل هذا العمل خالصاً لوجهه الكريم، وأن ينفع به كل من قرأ فيه حرفاً أو سبّح أو استغفر.</p>
-    <hr style="border-color:var(--border);">
-    <p><strong>مطور التطبيق:</strong> أحمد صبري علي</p>
-    <p><strong>لطلب تعديلات أو إضافات:</strong> <a href="tel:01010292494" style="color:var(--primary); font-weight:bold;">01010292494</a></p>
-  </div>
+<div id="page_search" class="page">
+  <input type="text" id="ayahSearchInput" class="search-input" placeholder="🔍 اكتب كلمة للبحث في آيات القرآن الكريم...">
+  <button class="count-pill" style="width:100%; text-align:center; margin-top:0; margin-bottom:12px;" onclick="searchInQuran()">بحث في جميع سور القرآن</button>
+  <div id="searchResultsBox"></div>
 </div>
 
+<!-- نافذة التفسير وحفظ العلامة والمشاركة -->
 <div id="tafsirModal" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal-card">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--gold); padding-bottom:8px; margin-bottom:10px;">
@@ -259,7 +338,11 @@
       <button class="icon-btn" style="background:#b91c1c;" onclick="document.getElementById('tafsirModal').style.display='none'">✖ إغلاق</button>
     </div>
     <div id="mAyah" style="font-family:'Traditional Arabic', serif; font-size:24px; color:var(--gold); margin-bottom:10px;"></div>
-    <div id="mBody" style="font-size:16px; line-height:1.85;"></div>
+    <div id="mBody" style="font-size:16px; line-height:1.85; margin-bottom:14px;"></div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; border-top:1px solid var(--border); padding-top:12px;">
+      <button id="saveAyahBookmarkBtn" class="count-pill" style="margin:0; background:#b45309;">🔖 حفظ هذه الآية كعلامة مرجعية</button>
+      <button id="shareAyahBtn" class="count-pill" style="margin:0; background:#15803d;">📤 مشاركة الآية على واتساب</button>
+    </div>
   </div>
 </div>
 
@@ -267,11 +350,28 @@
   <div id="nav_home" class="nav-item active" onclick="goPage('home')"><span>🏠</span>الرئيسية</div>
   <div id="nav_quran" class="nav-item" onclick="goPage('quran')"><span>📖</span>المصحف</div>
   <div id="nav_azkar" class="nav-item" onclick="goPage('azkar')"><span>📿</span>الأذكار</div>
-  <div id="nav_tasbih" class="nav-item" onclick="goPage('tasbih')"><span>🕌</span>السبحة</div>
-  <div id="nav_search" class="nav-item" onclick="goPage('search')"><span>🔍</span>البحث</div>
+  <div id="nav_prayer" class="nav-item" onclick="goPage('prayer')"><span>🕌</span>الصلاة</div>
+  <div id="nav_khatmah" class="nav-item" onclick="goPage('khatmah')"><span>🎯</span>الختمة</div>
 </nav>
 
 <script>
+// 1. التاريخ الهجري وتنبيهات الصيام
+function updateHijriBanner() {
+  try {
+    var now = new Date();
+    var hijriStr = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' }).format(now);
+    var dayNum = parseInt(new Intl.DateTimeFormat('en-u-ca-islamic', { day: 'numeric' }).format(now), 10);
+    var wd = now.getDay();
+    var extra = '';
+    if (dayNum === 13 || dayNum === 14 || dayNum === 15) extra = ' • ✨ تذكير: اليوم من الأيام البيض المستحب صيامها';
+    else if (wd === 1 || wd === 4) extra = ' • ✨ تذكير: اليوم يستحب صيامه (الإثنين / الخميس)';
+    document.getElementById('hijriDateBanner').textContent = '📅 ' + hijriStr + extra;
+  } catch (e) {
+    document.getElementById('hijriDateBanner').textContent = '📅 المصحف والموسوعة الإسلامية الشاملة';
+  }
+}
+updateHijriBanner();
+
 function goPage(id) {
   document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
   document.getElementById('page_' + id).classList.add('active');
@@ -287,6 +387,38 @@ var lib = window.ISLAMIC_LIBRARY || {};
 var curSurah = 1;
 var fontSize = 28;
 
+// 2. نظام العلامة المرجعية الدقيقة (السورة + رقم الآية)
+function getBookmark() {
+  try { return JSON.parse(localStorage.getItem('quran_exact_bookmark') || 'null'); } catch (e) { return null; }
+}
+function refreshBookmarkUI() {
+  var bm = getBookmark();
+  var el = document.getElementById('bookmarkInfoText');
+  if (bm && el) {
+    el.textContent = '🔖 العلامة المحفوظة: ' + bm.surahName + ' — آية رقم (' + bm.ayahNum + ')';
+  }
+}
+function setExactBookmark(surahNum, surahName, ayahNum) {
+  localStorage.setItem('quran_exact_bookmark', JSON.stringify({ surahNum: surahNum, surahName: surahName, ayahNum: ayahNum }));
+  refreshBookmarkUI();
+  openSurah(surahNum, ayahNum);
+  document.getElementById('tafsirModal').style.display = 'none';
+  alert('✅ تم حفظ العلامة المرجعية عند: ' + surahName + ' (آية ' + ayahNum + ')');
+}
+function saveSurahTopBookmark() {
+  var s = quranData[curSurah - 1];
+  if (s) setExactBookmark(curSurah, s.name, 1);
+}
+function goBookmark() {
+  var bm = getBookmark();
+  if (!bm) {
+    alert('💡 لم تقم بحفظ علامة مرجعية بعد. افتح أي سورة واضغط على الآية التي توقفت عندها ثم اختر (حفظ كعلامة مرجعية).');
+    goPage('quran');
+    return;
+  }
+  openSurah(bm.surahNum, bm.ayahNum);
+}
+
 function buildSurahList(list) {
   var box = document.getElementById('surahListContainer');
   box.innerHTML = '';
@@ -295,7 +427,7 @@ function buildSurahList(list) {
     var row = document.createElement('div');
     row.className = 'surah-row';
     row.innerHTML = '<div><span class="surah-badge">' + s.number + '</span><strong>' + s.name + '</strong></div><small>' + typeAr + ' • ' + s.ayahs.length + ' آية</small>';
-    row.onclick = function() { openSurah(s.number); };
+    row.onclick = function() { openSurah(s.number, null); };
     box.appendChild(row);
   });
 }
@@ -305,15 +437,15 @@ function filterSurahList() {
   buildSurahList(quranData.filter(function(s) { return s.name.indexOf(q) !== -1 || String(s.number) === q; }));
 }
 
-function openSurah(num) {
+function openSurah(num, highlightAyah) {
   curSurah = num;
-  localStorage.setItem('saved_surah_num', num);
   var s = quranData[num - 1];
   var t = tafsirData[num - 1];
   if (!s) return;
+  var bm = getBookmark();
 
   document.getElementById('readerSurahName').textContent = s.name;
-  document.getElementById('readerSurahMeta').textContent = (s.revelationType === 'Meccan' ? 'مكية' : 'مدنية') + ' • ' + s.ayahs.length + ' آية • اضغط على أي آية للتفسير';
+  document.getElementById('readerSurahMeta').textContent = (s.revelationType === 'Meccan' ? 'مكية' : 'مدنية') + ' • ' + s.ayahs.length + ' آية • اضغط على أي آية للتفسير أو حفظ العلامة';
   document.getElementById('readerBismillah').style.display = (num === 1 || num === 9) ? 'none' : 'block';
 
   var box = document.getElementById('readerAyahs');
@@ -324,23 +456,141 @@ function openSurah(num) {
       txt = txt.replace('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ', '').replace('بِسۡمِ ٱللَّهِ ٱلرَّحۡمَـٰنِ ٱلرَّحِیمِ ', '');
     }
     var sp = document.createElement('span');
-    sp.className = 'ayah-item';
+    var isBm = (bm && bm.surahNum === num && bm.ayahNum === a.numberInSurah) || (highlightAyah === a.numberInSurah);
+    sp.className = 'ayah-item' + (isBm ? ' bookmarked-ayah' : '');
+    sp.id = 'ayah_el_' + a.numberInSurah;
     sp.innerHTML = txt + ' <span class="ayah-num">' + a.numberInSurah + '</span> ';
     sp.onclick = function() {
-      document.getElementById('mTitle').textContent = '📖 التفسير الميسر — ' + s.name + ' (' + a.numberInSurah + ')';
+      document.getElementById('mTitle').textContent = '📖 ' + s.name + ' — آية (' + a.numberInSurah + ')';
       document.getElementById('mAyah').textContent = txt;
       document.getElementById('mBody').textContent = (t && t.ayahs[i]) ? t.ayahs[i].text : '';
+      document.getElementById('saveAyahBookmarkBtn').onclick = function() {
+        setExactBookmark(num, s.name, a.numberInSurah);
+      };
+      document.getElementById('shareAyahBtn').onclick = function() {
+        var shareText = '﴿' + txt + '﴾ [' + s.name + ': ' + a.numberInSurah + ']\n\n🤲 من تطبيق المصحف والموسوعة الإسلامية (صدقة جارية — تطوير: أحمد صبري علي)';
+        window.open('https://wa.me' + encodeURIComponent(shareText), '_blank');
+      };
       document.getElementById('tafsirModal').style.display = 'flex';
     };
     box.appendChild(sp);
   });
   goPage('reader');
+  if (highlightAyah) {
+    setTimeout(function() {
+      var target = document.getElementById('ayah_el_' + highlightAyah);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 150);
+  }
 }
 
-function prevSurah() { if (curSurah > 1) openSurah(curSurah - 1); }
-function nextSurah() { if (curSurah < 114) openSurah(curSurah + 1); }
-function resumeLastRead() { openSurah(parseInt(localStorage.getItem('saved_surah_num') || '1', 10)); }
+function prevSurah() { if (curSurah > 1) openSurah(curSurah - 1, null); }
+function nextSurah() { if (curSurah < 114) openSurah(curSurah + 1, null); }
 
+// 3. متتبع ختمة القرآن (30 جزءاً)
+var khatmahDone = JSON.parse(localStorage.getItem('khatmah_juz_done') || '{}');
+function renderKhatmah() {
+  var days = parseInt(document.getElementById('khatmahDays').value, 10);
+  var perDay = (30 / days);
+  var box = document.getElementById('khatmahListBox');
+  box.innerHTML = '';
+  var completedCount = 0;
+  for (var j = 1; j <= 30; j++) {
+    if (khatmahDone[j]) completedCount++;
+    var dayLabel = Math.ceil(j / perDay);
+    var div = document.createElement('div');
+    div.className = 'khatmah-item';
+    div.innerHTML = '<div><strong>الجزء (' + j + ')</strong> <small style="color:#64748b;">• ورد اليوم ' + dayLabel + '</small></div>';
+    var btn = document.createElement('button');
+    btn.className = 'count-pill' + (khatmahDone[j] ? ' completed' : '');
+    btn.style.margin = '0';
+    btn.textContent = khatmahDone[j] ? '✅ تمت القراءة' : 'تحديد كمقروء';
+    (function(juzNum) {
+      btn.onclick = function() {
+        khatmahDone[juzNum] = !khatmahDone[juzNum];
+        localStorage.setItem('khatmah_juz_done', JSON.stringify(khatmahDone));
+        renderKhatmah();
+      };
+    })(j);
+    div.appendChild(btn);
+    box.appendChild(div);
+  }
+  document.getElementById('khatmahProgressText').textContent = 'نسبة الإنجاز الحالية: ' + completedCount + ' من 30 جزءاً (' + Math.round((completedCount/30)*100) + '%)';
+}
+renderKhatmah();
+
+// 4. حساب مواقيت الصلاة والقبلة بدون نت
+function calcPrayerTimes() {
+  var coords = document.getElementById('citySelect').value.split('|');
+  var lat = parseFloat(coords[0]);
+  var lon = parseFloat(coords[1]);
+  var now = new Date();
+  var start = new Date(now.getFullYear(), 0, 0);
+  var dayOfYear = Math.floor((now - start) / 86400000);
+  var decl = 23.45 * Math.sin((2 * Math.PI / 365) * (dayOfYear - 81)) * (Math.PI / 180);
+  var latRad = lat * (Math.PI / 180);
+  var eqTime = 9.87 * Math.sin(2 * (2 * Math.PI / 365) * (dayOfYear - 81)) - 7.53 * Math.cos((2 * Math.PI / 365) * (dayOfYear - 81)) - 1.5 * Math.sin((2 * Math.PI / 365) * (dayOfYear - 81));
+  var solarNoon = 12 + (30 - lon) / 15 - eqTime / 60;
+
+  function hourAngle(angle) {
+    var cosH = (Math.sin(angle * Math.PI / 180) - Math.sin(latRad) * Math.sin(decl)) / (Math.cos(latRad) * Math.cos(decl));
+    return Math.acos(Math.max(-1, Math.min(1, cosH))) * (180 / Math.PI) / 15;
+  }
+  function fmt(h) {
+    h = (h + 24) % 24;
+    var hr = Math.floor(h);
+    var mn = Math.round((h - hr) * 60);
+    if (mn === 60) { hr++; mn = 0; }
+    var ap = hr >= 12 ? 'م' : 'ص';
+    var h12 = hr % 12 || 12;
+    return String(h12).padStart(2, '0') + ':' + String(mn).padStart(2, '0') + ' ' + ap;
+  }
+
+  var fajr = solarNoon - hourAngle(-19.5);
+  var sunrise = solarNoon - hourAngle(-0.833);
+  var dhuhr = solarNoon + 0.03;
+  var asrAngle = Math.atan(1 / (1 + Math.tan(Math.abs(latRad - decl)))) * (180 / Math.PI);
+  var asr = solarNoon + hourAngle(asrAngle);
+  var maghrib = solarNoon + hourAngle(-0.833);
+  var isha = solarNoon + hourAngle(-17.5);
+
+  var rows = [
+    ['🌅 الفجر', fmt(fajr)], ['☀️ الشروق', fmt(sunrise)], ['🕛 الظهر', fmt(dhuhr)],
+    ['🌤️ العصر', fmt(asr)], ['🌇 المغرب', fmt(maghrib)], ['🌙 العشاء', fmt(isha)]
+  ];
+  var html = '';
+  rows.forEach(function(r) {
+    html += '<div class="prayer-row"><span>' + r[0] + '</span><span style="color:var(--primary);">' + r[1] + '</span></div>';
+  });
+  document.getElementById('prayerTimesBox').innerHTML = html;
+
+  // حساب زاوية القبلة نحو الكعبة (21.4225, 39.8262)
+  var mLat = 21.4225 * Math.PI / 180, mLon = 39.8262 * Math.PI / 180;
+  var dLon = mLon - (lon * Math.PI / 180);
+  var y = Math.sin(dLon) * Math.cos(mLat);
+  var x = Math.cos(latRad) * Math.sin(mLat) - Math.sin(latRad) * Math.cos(mLat) * Math.cos(dLon);
+  var brng = Math.round((Math.atan2(y, x) * 180 / Math.PI + 360) % 360);
+  document.getElementById('qiblaAngleText').textContent = brng + '° من الشمال (باتجاه الجنوب الشرقي)';
+}
+calcPrayerTimes();
+
+// 5. حاسبة الزكاة
+function calcZakat() {
+  var money = parseFloat(document.getElementById('zakatMoney').value || '0');
+  var gold = parseFloat(document.getElementById('goldPrice').value || '4000');
+  var nisab = 85 * gold;
+  var res = document.getElementById('zakatResultBox');
+  if (money < nisab) {
+    res.innerHTML = '💡 المبلغ أقل من نصاب الزكاة الحالي (' + nisab.toLocaleString() + ' جنيهاً)، فلا زكاة واجبة عليه.';
+    res.style.color = '#64748b';
+  } else {
+    var zakat = money * 0.025;
+    res.innerHTML = '✅ بلغ المال النصاب! مقدار الزكاة الواجب إخراجها (2.5%): <span style="color:#15803d; font-size:22px;">' + zakat.toLocaleString() + ' جنيهاً</span>';
+    res.style.color = 'var(--primary)';
+  }
+}
+
+// الباحث والأذكار والأحاديث والأسماء
 function normalizeArabic(str) {
   return str.replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي');
 }
@@ -358,7 +608,7 @@ function searchInQuran() {
         div.className = 'content-card';
         div.style.cursor = 'pointer';
         div.innerHTML = '<strong style="color:var(--primary);">' + s.name + ' — آية (' + a.numberInSurah + ')</strong><p style="font-family:Traditional Arabic,serif; font-size:22px; margin:6px 0 0 0;">' + a.text + '</p>';
-        div.onclick = function() { openSurah(s.number); };
+        div.onclick = function() { openSurah(s.number, a.numberInSurah); };
         resBox.appendChild(div);
       }
     });
@@ -433,6 +683,7 @@ function toggleDark() { document.body.classList.toggle('dark-mode'); }
 
 if (quranData.length > 0) buildSurahList(quranData);
 loadAzkarCat('sabah');
+refreshBookmarkUI();
 </script>
 </body>
 </html>
