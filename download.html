@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<body style="font-family:Tahoma; text-align:center; padding:50px; background:#0f5132; color:#fff;">
+  <h2>⏳ جاري تجهيز وتنزيل ملف المصحف والتفسير الكامل...</h2>
+  <p id="msg">انتظر 5 ثوانٍ فقط...</p>
+  <script>
+    var u = 'https://' + 'api.alquran.cloud' + '/v1';
+    Promise.all([
+      fetch(u + '/quran/quran-uthmani').then(r => r.json()),
+      fetch(u + '/quran/ar.muyassar').then(r => r.json())
+    ]).then(res => {
+      var txt = 'window.OFFLINE_QURAN=' + JSON.stringify(res[0].data.surahs) + ';\nwindow.OFFLINE_TAFSIR=' + JSON.stringify(res[1].data.surahs) + ';';
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([txt], {type: 'application/javascript'}));
+      a.download = 'quran_offline_data.js';
+      a.click();
+      document.getElementById('msg').textContent = '✅ تم التنزيل بنجاح! افتح مجلد التنزيلات (Downloads) وستجد ملف quran_offline_data.js جاهزاً.';
+    });
+  </script>
+</body>
+</html>
