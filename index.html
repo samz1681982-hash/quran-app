@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f5132">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>المصحف الإلكتروني الشامل — تطبيق وموقع</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0f5132;
+    --primary-dark: #093621;
+    --gold: #c59b27;
+    --bg: #f8f5ee;
+    --card: #ffffff;
+    --text: #1e293b;
+    --quran-text: #111827;
+    --border: #e2d9c8;
+  }
+  body.dark-mode {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --quran-text: #f8fafc;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    transition: background 0.3s, color 0.3s;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 14px 18px;
+    border-bottom: 4px solid var(--gold);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 20px;
+    color: #fde68a;
+  }
+  .header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid var(--gold);
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .btn:hover { background: var(--gold); color: #093621; }
+  .btn-install {
+    background: var(--gold);
+    color: #093621;
+    font-weight: bold;
+    display: none;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 16px;
+    max-width: 1400px;
+    margin: 16px auto;
+    padding: 0 12px;
+  }
+  @media (max-width: 850px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .sidebar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    height: calc(100vh - 105px);
+    display: flex;
+    flex-direction: column;
+  }
+  @media (max-width: 850px) {
+    .sidebar { height: 270px; }
+  }
+  .search-box {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .surah-list {
+    overflow-y: auto;
+    flex: 1;
+  }
+  .surah-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    border-radius: 8px;
+    margin-bottom: 4px;
+  }
+  .surah-item:hover, .surah-item.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .surah-num {
+    background: var(--gold);
+    color: #093621;
+    font-weight: bold;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    margin-left: 8px;
+  }
+  .reader-panel {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    min-height: calc(100vh - 105px);
+  }
+  .audio-bar {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .audio-bar select {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-family: 'Cairo', sans-serif;
+    background: var(--card);
+    color: var(--text);
+  }
+  audio {
+    height: 36px;
+    flex: 1;
+    min-width: 200px;
+  }
+  .surah-header-banner {
+    text-align: center;
+    background: linear-gradient(90deg, transparent, rgba(197, 155, 39, 0.18), transparent);
+    border-top: 2px solid var(--gold);
+    border-bottom: 2px solid var(--gold);
+    padding: 10px;
+    margin-bottom: 15px;
+  }
+  .surah-header-banner h2 {
+    margin: 0;
+    font-family: 'Amiri', serif;
+    font-size: 27px;
+    color: var(--primary);
+  }
+  body.dark-mode .surah-header-banner h2 { color: #fde68a; }
+  .bismillah {
+    text-align: center;
+    font-family: 'Amiri', serif;
+    font-size: 25px;
+    margin: 12px 0 18px 0;
+    color: var(--gold);
+  }
+  .ayahs-container {
+    font-family: 'Amiri', serif;
+    font-size: 26px;
+    line-height: 2.35;
+    text-align: justify;
+    color: var(--quran-text);
+  }
+  .ayah-badge {
+    display: inline-block;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13.5px;
+    color: var(--primary);
+    background: rgba(197, 155, 39, 0.22);
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    padding: 0 7px;
+    margin: 0 5px;
+  }
+  body.dark-mode .ayah-badge { color: #fde68a; }
+  .loader {
+    text-align: center;
+    padding: 35px;
+    font-size: 17px;
+    color: var(--gold);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📖 المصحف الإلكتروني الشامل</h1>
+  <div class="header-controls">
+    <button id="installAppBtn" class="btn btn-install" onclick="installPWA()">📲 تثبيت كتطبيق أندرويد</button>
+    <button class="btn" onclick="changeFontSize(2)">تكبير +</button>
+    <button class="btn" onclick="changeFontSize(-2)">تصغير -</button>
+    <button class="btn" onclick="toggleDarkMode()">🌙 ليلي</button>
+    <button class="btn" onclick="loadSavedBookmark()">🔖 آخر قراءة</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <input type="text" id="searchSurah" class="search-box" placeholder="🔍 ابحث باسم السورة..." onkeyup="filterSurahs()">
+    <div class="surah-list" id="surahList">
+      <div class="loader">جاري تحميل فهرس السور...</div>
+    </div>
+  </aside>
+
+  <main class="reader-panel">
+    <div class="audio-bar">
+      <div>
+        <label style="font-size:13px; font-weight:bold;">🎙️ القارئ: </label>
+        <select id="reciterSelect" onchange="updateAudioSource()">
+          <option value="https://mp3quran.net">محمود خليل الحصري</option>
+          <option value="https://mp3quran.net">محمد صديق المنشاوي</option>
+          <option value="https://mp3quran.net">عبد الباسط عبد الصمد</option>
+          <option value="https://mp3quran.net">مشاري راشد العفاسي</option>
+        </select>
+      </div>
+      <audio id="quranAudio" controls preload="none"></audio>
+    </div>
+
+    <div class="surah-header-banner">
+      <h2 id="currentSurahTitle">سُورَةُ الْفَاتِحَةِ</h2>
+      <small id="currentSurahMeta">مكية • عدد آياتها: 7</small>
+    </div>
+
+    <div id="bismillahBox" class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <div id="ayahsContainer" class="ayahs-container">
+      <div class="loader">جاري تحميل الآيات الكريمة...</div>
+    </div>
+  </main>
+</div>
+
+<script>
+var allSurahs = [];
+var currentSurahNumber = 1;
+var currentFontSize = 26;
+var deferredPrompt;
+
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installAppBtn').style.display = 'inline-block';
+});
+
+function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function() {
+      deferredPrompt = null;
+      document.getElementById('installAppBtn').style.display = 'none';
+    });
+  }
+}
+
+fetch('https://alquran.cloud')
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    allSurahs = data.data;
+    renderSurahList(allSurahs);
+    var saved = localStorage.getItem('last_read_surah');
+    loadSurah(saved ? parseInt(saved, 10) : 1);
+  })
+  .catch(function() {
+    document.getElementById('surahList').innerHTML = '<div class="loader">تعذر الاتصال بالإنترنت.</div>';
+  });
+
+function renderSurahList(list) {
+  var container = document.getElementById('surahList');
+  container.innerHTML = '';
+  list.forEach(function(s) {
+    var typeAr = s.revelationType === 'Meccan' ? 'مكية' : 'مدنية';
+    var div = document.createElement('div');
+    div.className = 'surah-item' + (s.number === currentSurahNumber ? ' active' : '');
+    div.id = 'surah-item-' + s.number;
+    div.innerHTML = '<div><span class="surah-num">' + s.number + '</span><strong>' + s.name + '</strong></div><small>' + typeAr + ' (' + s.numberOfAyahs + ')</small>';
+    div.onclick = function() { loadSurah(s.number); };
+    container.appendChild(div);
+  });
+}
+
+function filterSurahs() {
+  var q = document.getElementById('searchSurah').value.trim();
+  var filtered = allSurahs.filter(function(s) {
+    return s.name.indexOf(q) !== -1 || String(s.number) === q;
+  });
+  renderSurahList(filtered);
+}
+
+function loadSurah(num) {
+  currentSurahNumber = num;
+  localStorage.setItem('last_read_surah', num);
+
+  document.querySelectorAll('.surah-item').forEach(function(el) { el.classList.remove('active'); });
+  var activeEl = document.getElementById('surah-item-' + num);
+  if (activeEl) activeEl.classList.add('active');
+
+  var container = document.getElementById('ayahsContainer');
+  container.innerHTML = '<div class="loader">جاري تحميل الآيات الكريمة...</div>';
+
+  fetch('https://alquran.cloud' + num + '/quran-uthmani')
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      var surah = data.data;
+      var typeAr = surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية';
+      document.getElementById('currentSurahTitle').textContent = surah.name;
+      document.getElementById('currentSurahMeta').textContent = typeAr + ' • عدد آياتها: ' + surah.numberOfAyahs;
+
+      var bismillahEl = document.getElementById('bismillahBox');
+      bismillahEl.style.display = (num === 1 || num === 9) ? 'none' : 'block';
+
+      var html = '';
+      surah.ayahs.forEach(function(ayah) {
+        var text = ayah.text;
+        if (num !== 1 && ayah.numberInSurah === 1) {
+          text = text.replace('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ', '').replace('بِسۡمِ ٱللَّهِ ٱلرَّحۡمَـٰنِ ٱلرَّحِیمِ ', '');
+        }
+        html += text + ' <span class="ayah-badge">' + ayah.numberInSurah + '</span> ';
+      });
+      container.innerHTML = html;
+      updateAudioSource();
+    });
+}
+
+function updateAudioSource() {
+  var server = document.getElementById('reciterSelect').value;
+  var paddedNum = String(currentSurahNumber).padStart(3, '0');
+  var audio = document.getElementById('quranAudio');
+  audio.src = server + paddedNum + '.mp3';
+}
+
+function changeFontSize(delta) {
+  currentFontSize = Math.min(44, Math.max(18, currentFontSize + delta));
+  document.getElementById('ayahsContainer').style.fontSize = currentFontSize + 'px';
+}
+
+function toggleDarkMode() {
+  document.body.classList.toggle('dark-mode');
+}
+
+function loadSavedBookmark() {
+  var saved = localStorage.getItem('last_read_surah');
+  if (saved) {
+    loadSurah(parseInt(saved, 10));
+    alert('تم الانتقال إلى آخر سورة توقفت عندها.');
+  } else {
+    alert('أنت في بداية المصحف الشريف (سورة الفاتحة).');
+  }
+}
+</script>
+</body>
+</html>
