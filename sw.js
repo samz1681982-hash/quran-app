@@ -1,25 +1,24 @@
-const CACHE_NAME = 'mushaf-gold-final-v7';
-const OFFLINE_ASSETS = [
+const CACHE_NAME = 'mushaf-offline-pro-v8';
+const CORE_FILES = [
   './',
   './index.html',
   './part1.js',
   './part2.js',
   './quran_offline_data.js',
-  './islamic_library_full.js',
-  './manifest.json'
+  './islamic_library_full.js'
 ];
 
-self.addEventListener('install', function(event) {
-  event.waitUntil(
+self.addEventListener('install', function(e) {
+  e.waitUntil(
     caches.open(CACHE_NAME).then(function(cache) {
-      return cache.addAll(OFFLINE_ASSETS);
+      return cache.addAll(CORE_FILES);
     })
   );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', function(event) {
-  event.waitUntil(
+self.addEventListener('activate', function(e) {
+  e.waitUntil(
     caches.keys().then(function(keys) {
       return Promise.all(
         keys.filter(function(k) { return k !== CACHE_NAME; }).map(function(k) { return caches.delete(k); })
@@ -29,17 +28,23 @@ self.addEventListener('activate', function(event) {
   self.clients.claim();
 });
 
-self.addEventListener('fetch', function(event) {
-  event.respondWith(
-    caches.match(event.request).then(function(cached) {
-      return cached || fetch(event.request).then(function(res) {
-        if (res && res.status === 200 && res.type === 'basic') {
-          var copy = res.clone();
-          caches.open(CACHE_NAME).then(function(cache) { cache.put(event.request, copy); });
+self.addEventListener('fetch', function(e) {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true }).then(function(cached) {
+      if (cached) return cached;
+      return fetch(e.request).then(function(networkRes) {
+        if (networkRes && networkRes.status === 200) {
+          var resClone = networkRes.clone();
+          caches.open(CACHE_NAME).then(function(cache) {
+            cache.put(e.request, resClone);
+          });
         }
-        return res;
+        return networkRes;
       }).catch(function() {
-        return caches.match('./index.html');
+        if (e.request.mode === 'navigate') {
+          return caches.match('./index.html');
+        }
       });
     })
   );
