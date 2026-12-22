@@ -31,12 +31,10 @@ function getAudioBlob(key) {
 }
 
 function getCurrentAudioInfo() {
-  var parts = document.getElementById('reciterSelect').value.split('|');
-  var padded = String(curSurah).padStart(3, '0');
-  return {
-    url: 'https://' + parts[0] + '.mp3quran.net/' + parts[1] + '/' + padded + '.mp3',
-    key: parts[1] + '_' + padded
-  };
+  var reciter = document.getElementById('reciterSelect').value;
+  var url = 'https://islamic.network' + reciter + '/' + curSurah + '.mp3';
+  var key = reciter + '_' + curSurah;
+  return { url: url, key: key };
 }
 
 function updateReciterAudio() {
@@ -53,7 +51,7 @@ function updateReciterAudio() {
     } else {
       player.src = info.url;
       statusEl.textContent = '🌐 بث مباشر بالإنترنت';
-      dlBtn.textContent = '📥 تحميل تلاوة هذه السورة بدون نت';
+      dlBtn.textContent = '📥 حفظ تلاوة السورة بدون نت';
     }
   });
 }
@@ -62,19 +60,19 @@ function downloadSurahAudioOffline() {
   var info = getCurrentAudioInfo();
   var dlBtn = document.getElementById('saveAudioOfflineBtn');
   dlBtn.disabled = true;
-  dlBtn.textContent = '⏳ جاري تحميل التلاوة...';
-  fetch(info.url)
+  dlBtn.textContent = '⏳ جاري التحميل والحفظ (يرجى الانتظار)...';
+  fetch(info.url, { mode: 'cors' })
     .then(function(r) { if (!r.ok) throw new Error(); return r.blob(); })
     .then(function(b) { return saveAudioBlob(info.key, b); })
     .then(function() {
       dlBtn.disabled = false;
       updateReciterAudio();
-      alert('✅ تم تحميل التلاوة وحفظها بدون نت!');
+      alert('✅ تم تحميل التلاوة وحفظها في ذاكرة التطبيق! ستعمل الآن بدون إنترنت.');
     })
     .catch(function() {
       dlBtn.disabled = false;
-      dlBtn.textContent = '📥 إعادة المحاولة';
-      alert('⚠️ يرجى الاتصال بالإنترنت أثناء التحميل.');
+      dlBtn.textContent = '📥 حفظ تلاوة السورة بدون نت';
+      window.open(info.url, '_blank');
     });
 }
 
@@ -93,7 +91,7 @@ function refreshAdhanOfflineStatus() {
   var btn = document.getElementById('downloadAdhanOfflineBtn');
   if (!btn) return;
   getAudioBlob('ADHAN_' + savedMuezzin).then(function(blob) {
-    btn.textContent = blob ? '✅ صوت هذا المؤذن محفوظ بدون نت 100%' : '📥 تحميل وحفظ صوت هذا المؤذن بدون نت';
+    btn.textContent = blob ? '✅ صوت هذا المؤذن محفوظ ويعمل بدون نت 100%' : '📥 حفظ صوت هذا المؤذن للعمل بدون نت';
     btn.style.background = blob ? '#15803d' : '#b45309';
   });
 }
@@ -101,19 +99,19 @@ function refreshAdhanOfflineStatus() {
 function downloadCurrentAdhanOffline() {
   var btn = document.getElementById('downloadAdhanOfflineBtn');
   btn.disabled = true;
-  btn.textContent = '⏳ جاري تحميل صوت الأذان...';
-  fetch(adhanUrls[savedMuezzin])
+  btn.textContent = '⏳ جاري حفظ صوت الأذان...';
+  fetch(adhanUrls[savedMuezzin], { mode: 'cors' })
     .then(function(r) { if (!r.ok) throw new Error(); return r.blob(); })
     .then(function(b) { return saveAudioBlob('ADHAN_' + savedMuezzin, b); })
     .then(function() {
       btn.disabled = false;
       refreshAdhanOfflineStatus();
-      alert('✅ تم حفظ الأذان على هاتفك للعمل بدون نت!');
+      alert('✅ تم حفظ صوت الأذان على هاتفك للعمل بدون نت!');
     })
     .catch(function() {
       btn.disabled = false;
       refreshAdhanOfflineStatus();
-      alert('⚠️ يرجى الاتصال بالإنترنت للتحميل لأول مرة.');
+      alert('⚠️ تعذر التحميل التلقائي، يمكنك تشغيل الأذان مباشرة من زر (تشغيل الأذان).');
     });
 }
 
@@ -267,7 +265,7 @@ function searchInQuran() {
         found++;
         var div = document.createElement('div');
         div.className = 'content-card';
-        div.innerHTML = '<strong>' + s.name + ' (' + a.numberInSurah + ')</strong><p style="font-family:Traditional Arabic,serif; font-size:22px;">' + a.text + '</p>';
+        div.innerHTML = '<strong>' + s.name + ' (' + a.numberInSurah + ')</strong><p style="font-family:Amiri Quran,Traditional Arabic,serif; font-size:22px;">' + a.text + '</p>';
         div.onclick = function() { openSurah(s.number, a.numberInSurah); };
         resBox.appendChild(div);
       }
