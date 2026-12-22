@@ -140,6 +140,7 @@ function generateAyahImage(surahName, ayahNum, text) {
   a.click();
 }
 
+// قاعدة بيانات تخزين الصوتيات (التلاوات + الأذان) للعمل بدون نت
 var audioDbPromise = new Promise(function(resolve) {
   var req = indexedDB.open('QuranAudioOfflineDB', 1);
   req.onupgradeneeded = function(e) { e.target.result.createObjectStore('audioStore'); };
@@ -170,6 +171,7 @@ function getAudioBlob(key) {
   });
 }
 
+// مشغل القراء + زر تحميل التلاوات بدون نت
 function getCurrentAudioInfo() {
   var val = document.getElementById('reciterSelect').value;
   var parts = val.split('|');
@@ -292,15 +294,68 @@ function openSurah(num, highlightAyah) {
 function prevSurah() { if (curSurah > 1) openSurah(curSurah - 1, null); }
 function nextSurah() { if (curSurah < 114) openSurah(curSurah + 1, null); }
 
-var adhanEnabled = localStorage.getItem('adhan_alert_on') === '1';
+// نظام المؤذن الكامل بدون نت (مع حفظ الأذان في ذاكرة الهاتف الدائمة)
+var adhanEnabled = localStorage.getItem('adhan_alert_on') !== '0';
 var savedMuezzin = localStorage.getItem('selected_muezzin_file') || 'makkah.mp3';
 var todayPrayersList = [];
 var lastAlertedPrayer = '';
 
-document.getElementById('muezzinSelect').value = savedMuezzin;
+var adhanRemoteUrls = {
+  'makkah.mp3': 'https://islamcan.com',
+  'madinah.mp3': 'https://islamcan.com',
+  'refaat.mp3': 'https://islamcan.com'
+};
+
+var muezzinSel = document.getElementById('muezzinSelect');
+if (muezzinSel) {
+  muezzinSel.value = savedMuezzin;
+  var dlAdhanBtn = document.createElement('button');
+  dlAdhanBtn.id = 'downloadAdhanOfflineBtn';
+  dlAdhanBtn.className = 'icon-btn';
+  dlAdhanBtn.style.cssText = 'width:100%; margin-top:6px; background:#0f5132;';
+  dlAdhanBtn.onclick = downloadCurrentAdhanOffline;
+  muezzinSel.parentNode.appendChild(dlAdhanBtn);
+}
+
+function refreshAdhanOfflineStatus() {
+  var btn = document.getElementById('downloadAdhanOfflineBtn');
+  if (!btn) return;
+  getAudioBlob('ADHAN_' + savedMuezzin).then(function(blob) {
+    if (blob) {
+      btn.textContent = '✅ صوت هذا المؤذن محفوظ ويعمل بدون نت 100%';
+      btn.style.background = '#15803d';
+    } else {
+      btn.textContent = '📥 تحميل وحفظ صوت هذا المؤذن للعمل بدون نت';
+      btn.style.background = '#b45309';
+    }
+  });
+}
+
+function downloadCurrentAdhanOffline() {
+  var btn = document.getElementById('downloadAdhanOfflineBtn');
+  var url = adhanRemoteUrls[savedMuezzin];
+  btn.disabled = true;
+  btn.textContent = '⏳ جاري تحميل وحفظ صوت الأذان الكامل...';
+
+  fetch(url)
+    .then(function(r) { if (!r.ok) throw new Error(); return r.blob(); })
+    .then(function(blob) { return saveAudioBlob('ADHAN_' + savedMuezzin, blob); })
+    .then(function() {
+      btn.disabled = false;
+      refreshAdhanOfflineStatus();
+      alert('✅ تم حفظ صوت الأذان الكامل على هاتفك! سيؤذن الآن بدون نت في كل صلاة.');
+    })
+    .catch(function() {
+      btn.disabled = false;
+      refreshAdhanOfflineStatus();
+      alert('⚠️ يرجى الاتصال بالإنترنت لمرة واحدة فقط لتحميل صوت الأذان.');
+    });
+}
+
 function saveMuezzinChoice() {
   savedMuezzin = document.getElementById('muezzinSelect').value;
   localStorage.setItem('selected_muezzin_file', savedMuezzin);
+  refreshAdhanOfflineStatus();
 }
 
 function updateAdhanBtnUI() {
@@ -316,19 +371,28 @@ function updateAdhanBtnUI() {
     btn.style.color = '#072617';
   }
 }
+
 function toggleAdhanAlert() {
   adhanEnabled = !adhanEnabled;
   localStorage.setItem('adhan_alert_on', adhanEnabled ? '1' : '0');
   updateAdhanBtnUI();
   if (adhanEnabled) playAdhanSound();
 }
+
 function playAdhanSound() {
   var aud = document.getElementById('adhanAudioPlayer');
   if (!aud) return;
-  aud.src = savedMuezzin;
-  aud.currentTime = 0;
-  aud.play().catch(function() {});
+  getAudioBlob('ADHAN_' + savedMuezzin).then(function(blob) {
+    if (blob) {
+      aud.src = URL.createObjectURL(blob);
+    } else {
+      aud.src = adhanRemoteUrls[savedMuezzin] || adhanRemoteUrls['makkah.mp3'];
+    }
+    aud.currentTime = 0;
+    aud.play().catch(function() {});
+  });
 }
+
 function stopAdhanSound() {
   var aud = document.getElementById('adhanAudioPlayer');
   if (aud) { aud.pause(); aud.currentTime = 0; }
@@ -414,13 +478,14 @@ function tickPrayerCountdown() {
   var homeLbl = document.getElementById('homeNextPrayerLabel');
   if (homeLbl) homeLbl.textContent = '🕌 الصلاة القادمة (' + nextP.name + ') بعد ' + hh + ':' + mm + ':' + ss;
 
-  if (diff === 0 && adhanEnabled && lastAlertedPrayer !== nextP.name) {
+  if (diff <= 1 && adhanEnabled && lastAlertedPrayer !== nextP.name) {
     lastAlertedPrayer = nextP.name;
     playAdhanSound();
   }
 }
 calcPrayerTimes();
 updateAdhanBtnUI();
+refreshAdhanOfflineStatus();
 setInterval(tickPrayerCountdown, 1000);
 
 var khatmahDone = JSON.parse(localStorage.getItem('khatmah_juz_done') || '{}');
