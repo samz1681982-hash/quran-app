@@ -48,7 +48,7 @@ function updateReciterAudio() {
       player.src = URL.createObjectURL(blob);
       statusEl.textContent = '✅ محفوظة بدون نت';
       dlBtn.textContent = '✅ التلاوة محمّلة داخل التطبيق';
-      dlBtn.style.background = '#0b3b24';
+      dlBtn.style.background = '#063723';
     } else {
       player.src = info.url;
       statusEl.textContent = '🌐 بث مباشر';
@@ -95,7 +95,7 @@ function downloadSurahAudioOffline() {
     .catch(function() {
       dlBtn.disabled = false;
       dlBtn.textContent = '📥 إعادة محاولة التحميل داخل التطبيق';
-      alert('⚠️ تعذر إكمال التحميل بسبب ضعف الشبكة، حاول مرة أخرى أو استمع عبر المشغل مباشرة.');
+      alert('⚠️ تعذر إكمال التحميل، تأكد من استقرار الشبكة وحاول مرة أخرى.');
     });
 }
 
@@ -104,9 +104,9 @@ var savedMuezzin = localStorage.getItem('selected_muezzin_file') || 'makkah';
 var todayPrayersList = [];
 var lastAlertedPrayer = '';
 var adhanUrls = {
-  makkah: 'https://aladhan.com',
-  madinah: 'https://aladhan.com',
-  refaat: 'https://aladhan.com'
+  makkah: 'https://islamcan.com',
+  madinah: 'https://islamcan.com',
+  refaat: 'https://islamcan.com'
 };
 document.getElementById('muezzinSelect').value = savedMuezzin;
 
@@ -150,7 +150,7 @@ function updateAdhanBtnUI() {
   if (!btn) return;
   btn.textContent = adhanEnabled ? '🔔 المؤذن: مُفعّل ✅' : '🔔 تفعيل تنبيه المؤذن';
   btn.style.background = adhanEnabled ? '#15803d' : 'var(--gold)';
-  btn.style.color = adhanEnabled ? '#fff' : '#072617';
+  btn.style.color = adhanEnabled ? '#fff' : '#042115';
 }
 
 function toggleAdhanAlert() {
@@ -357,9 +357,12 @@ function changeFont(d) {
 }
 function toggleDark() { document.body.classList.toggle('dark-mode'); }
 
-function setQuranFontStyle(fontFamilyName) {
+function setQuranFont(type) {
   var el = document.getElementById('readerAyahs');
-  if (el) el.style.fontFamily = fontFamilyName;
+  if (!el) return;
+  if (type === 'othmani') el.style.fontFamily = "'Amiri Quran', serif";
+  else if (type === 'scheherazade') el.style.fontFamily = "'Scheherazade New', 'Traditional Arabic', serif";
+  else el.style.fontFamily = "'Cairo', sans-serif";
 }
 
 calcPrayerTimes();
