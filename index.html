@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0b3b24">
+<meta name="theme-color" content="#062c1c">
 <title>المصحف والموسوعة الإسلامية الشاملة — صدقة جارية</title>
 <link rel="preconnect" href="https://googleapis.com">
 <link href="https://googleapis.com" rel="stylesheet">
@@ -11,68 +11,196 @@
 <script src="islamic_library_full.js"></script>
 <style>
   :root {
-    --primary: #0b3b24; --primary-light: #145335; --gold: #c59b27; --gold-soft: #fef9e7;
-    --bg: #f6f3eb; --card: #ffffff; --mushaf-bg: #fffdf7; --text: #1e293b; --quran-text: #111827; --border: #dfd3b8;
+    --primary: #063723;
+    --primary-mid: #0d5236;
+    --gold: #d4af37;
+    --gold-light: #fef3c7;
+    --bg: #f3efe6;
+    --card: #ffffff;
+    --mushaf-bg: #fffdf8;
+    --text: #1a2421;
+    --quran-text: #0f172a;
+    --border: #e0d4b8;
+    --shadow: 0 4px 14px rgba(6, 55, 35, 0.08);
   }
-  body.sepia-mode { --mushaf-bg: #f5ebd6; --quran-text: #2c1e0f; }
-  body.dark-mode { --bg: #0b1120; --card: #162032; --mushaf-bg: #0f172a; --text: #f1f5f9; --quran-text: #f8fafc; --border: #283548; }
+  body.sepia-mode { --mushaf-bg: #f6ecd7; --quran-text: #2a1b0d; }
+  body.dark-mode {
+    --bg: #081018; --card: #111d2b; --mushaf-bg: #0c1622;
+    --text: #f1f5f9; --quran-text: #f8fafc; --border: #233346;
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; padding-bottom: 78px; }
-  .top-app-bar { background: linear-gradient(135deg, #072617, var(--primary)); color: #fff; padding: 10px 14px; position: sticky; top: 0; z-index: 500; border-bottom: 3px solid var(--gold); display: flex; justify-content: space-between; align-items: center; }
-  .app-title { font-size: 16px; font-weight: bold; color: #fde68a; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: 'Cairo', Tahoma, sans-serif; padding-bottom: 80px;
+  }
+  .top-app-bar {
+    background: linear-gradient(135deg, #042115, var(--primary), var(--primary-mid));
+    color: #fff; padding: 12px 14px; position: sticky; top: 0; z-index: 500;
+    border-bottom: 3px solid var(--gold);
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.22);
+  }
+  .app-title { font-size: 16.5px; font-weight: 800; color: #fde68a; letter-spacing: 0.2px; }
   .top-actions { display: flex; gap: 5px; }
-  .icon-btn { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid var(--gold); border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: bold; cursor: pointer; font-family: inherit; }
-  .hijri-bar { background: #145335; color: #fde68a; text-align: center; padding: 5px 10px; font-size: 12px; font-weight: bold; border-bottom: 1px solid var(--gold); }
-  .sadaqah-strip { background: var(--gold-soft); color: #78350f; text-align: center; padding: 6px 10px; font-size: 11.5px; font-weight: bold; border-bottom: 1.5px solid var(--gold); line-height: 1.5; }
-  body.dark-mode .sadaqah-strip { background: #1e293b; color: #fde68a; }
-  .sadaqah-strip a { background: var(--primary); color: #fff; padding: 1px 8px; border-radius: 10px; text-decoration: none; border: 1px solid var(--gold); }
-  .page { display: none; padding: 12px; max-width: 950px; margin: 0 auto; }
+  .icon-btn {
+    background: rgba(255,255,255,0.14); color: #fff; border: 1px solid var(--gold);
+    border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700;
+    cursor: pointer; font-family: inherit; transition: 0.15s;
+  }
+  .icon-btn:active { transform: scale(0.96); }
+  .hijri-bar {
+    background: #0a422b; color: #fde68a; text-align: center;
+    padding: 5px 10px; font-size: 12px; font-weight: 700;
+    border-bottom: 1px solid rgba(212,175,55,0.5);
+  }
+  .sadaqah-strip {
+    background: linear-gradient(90deg, #fef9e7, #fde68a, #fef9e7);
+    color: #5c3a08; text-align: center; padding: 6px 10px;
+    font-size: 11.5px; font-weight: 700; border-bottom: 1.5px solid var(--gold);
+  }
+  body.dark-mode .sadaqah-strip { background: #162333; color: #fde68a; }
+  .sadaqah-strip a {
+    background: var(--primary); color: #fde68a; padding: 1px 9px;
+    border-radius: 12px; text-decoration: none; border: 1px solid var(--gold);
+  }
+  .page { display: none; padding: 14px; max-width: 960px; margin: 0 auto; }
   .page.active { display: block; }
-  .hero-card { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px; border: 2px solid var(--gold); }
-  .bookmark-banner { background: rgba(212, 175, 55, 0.2); border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px 12px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-  .menu-card { background: var(--card); border: 1.5px solid var(--border); border-bottom: 4px solid var(--gold); border-radius: 14px; padding: 14px 10px; text-align: center; cursor: pointer; }
-  .menu-card span { font-size: 28px; display: block; margin-bottom: 4px; }
-  .menu-card strong { font-size: 13.5px; color: var(--primary); display: block; }
+  .hero-card {
+    background: linear-gradient(135deg, #042417, var(--primary), var(--primary-mid));
+    color: #fff; border-radius: 20px; padding: 18px; margin-bottom: 15px;
+    border: 2px solid var(--gold); box-shadow: var(--shadow);
+  }
+  .bookmark-banner {
+    background: rgba(212, 175, 55, 0.18); border: 1.5px solid var(--gold);
+    border-radius: 14px; padding: 10px 12px; margin-top: 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 14px; }
+  .menu-card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-bottom: 4px solid var(--gold); border-radius: 16px;
+    padding: 15px 10px; text-align: center; cursor: pointer;
+    box-shadow: var(--shadow); transition: 0.15s;
+  }
+  .menu-card:active { transform: scale(0.97); }
+  .menu-card span { font-size: 30px; display: block; margin-bottom: 5px; }
+  .menu-card strong { font-size: 14px; color: var(--primary); display: block; }
   body.dark-mode .menu-card strong { color: #fde68a; }
-  .search-input { width: 100%; padding: 10px 14px; border: 1.5px solid var(--gold); border-radius: 12px; font-size: 14px; background: var(--card); color: var(--text); margin-bottom: 10px; font-family: inherit; }
-  .surah-row { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 15px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-  .surah-left { display: flex; align-items: center; gap: 12px; }
-  .surah-star-badge { background: linear-gradient(135deg, var(--primary), #145335); color: #fde68a; border: 2px solid var(--gold); width: 38px; height: 38px; border-radius: 10px; transform: rotate(45deg); display: flex; align-items: center; justify-content: center; }
-  .surah-star-badge span { transform: rotate(-45deg); font-weight: bold; font-size: 14px; }
-  .surah-name-ar { font-family: 'Amiri Quran', 'Traditional Arabic', serif; font-size: 22px; font-weight: bold; color: var(--primary); }
+  .menu-card small { font-size: 11px; color: #64748b; }
+  .search-input {
+    width: 100%; padding: 11px 14px; border: 1.5px solid var(--gold);
+    border-radius: 14px; font-size: 14px; background: var(--card);
+    color: var(--text); margin-bottom: 10px; font-family: inherit;
+  }
+  .surah-row {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 15px;
+    padding: 12px 15px; margin-bottom: 9px; display: flex;
+    justify-content: space-between; align-items: center; cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .surah-left { display: flex; align-items: center; gap: 13px; }
+  .surah-star-badge {
+    background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+    color: #fde68a; border: 2px solid var(--gold); width: 38px; height: 38px;
+    border-radius: 11px; transform: rotate(45deg);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .surah-star-badge span { transform: rotate(-45deg); font-weight: 800; font-size: 13.5px; }
+  .surah-name-ar { font-family: 'Amiri Quran', 'Scheherazade New', serif; font-size: 23px; font-weight: 700; color: var(--primary); }
   body.dark-mode .surah-name-ar { color: #fde68a; }
-  .surah-meta-tag { font-size: 11.5px; background: rgba(197, 155, 39, 0.16); color: var(--text); padding: 3px 9px; border-radius: 12px; border: 1px solid var(--gold); font-weight: bold; }
-  .audio-reciter-bar { background: var(--card); border: 1.5px solid var(--gold); border-radius: 14px; padding: 11px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .audio-reciter-bar select { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--gold); background: var(--bg); color: var(--text); font-weight: bold; flex: 1; font-family: inherit; }
-  .mushaf-page-frame { background: var(--mushaf-bg); border: 3px solid var(--gold); outline: 5px solid var(--primary); outline-offset: -9px; border-radius: 14px; padding: 22px 16px; }
-  .surah-ornate-header { text-align: center; background: linear-gradient(90deg, rgba(197,155,39,0.12), rgba(197,155,39,0.28), rgba(197,155,39,0.12)); border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); border-radius: 12px; padding: 10px 8px; margin-bottom: 14px; }
-  .surah-ornate-header h2 { margin: 0; font-family: 'Amiri Quran', 'Traditional Arabic', serif; font-size: 30px; color: var(--primary); line-height: 1.4; }
-  body.dark-mode .surah-ornate-header h2 { color: #fde68a; }
+  .surah-meta-tag {
+    font-size: 11.5px; background: rgba(212, 175, 55, 0.16); color: var(--text);
+    padding: 4px 10px; border-radius: 14px; border: 1px solid var(--gold); font-weight: 700;
+  }
+  .audio-reciter-bar {
+    background: var(--card); border: 1.5px solid var(--gold); border-radius: 16px;
+    padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;
+    box-shadow: var(--shadow);
+  }
+  .audio-reciter-bar select {
+    padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--gold);
+    background: var(--bg); color: var(--text); font-weight: 700; flex: 1; font-family: inherit;
+  }
   .mushaf-toolbar { display: flex; justify-content: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-  .bismillah { text-align: center; font-family: 'Amiri Quran', 'Traditional Arabic', serif; font-size: 27px; color: var(--primary); margin: 8px 0 16px 0; }
+  .mushaf-page-frame {
+    background: var(--mushaf-bg); border: 3px solid var(--gold);
+    outline: 5px solid var(--primary); outline-offset: -9px;
+    border-radius: 16px; padding: 24px 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.09);
+  }
+  .surah-ornate-header {
+    text-align: center;
+    background: linear-gradient(90deg, rgba(212,175,55,0.12), rgba(212,175,55,0.3), rgba(212,175,55,0.12));
+    border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold);
+    border-radius: 12px; padding: 10px 8px; margin-bottom: 14px;
+  }
+  .surah-ornate-header h2 { margin: 0; font-family: 'Amiri Quran', 'Scheherazade New', serif; font-size: 31px; color: var(--primary); }
+  body.dark-mode .surah-ornate-header h2 { color: #fde68a; }
+  .bismillah { text-align: center; font-family: 'Amiri Quran', 'Scheherazade New', serif; font-size: 28px; color: var(--primary); margin: 8px 0 16px 0; }
   body.dark-mode .bismillah { color: #fde68a; }
-  .quran-text { font-family: 'Amiri Quran', 'Traditional Arabic', 'Amiri', serif; font-size: 27px; line-height: 2.55; text-align: justify; color: var(--quran-text); word-spacing: 2px; }
+  .quran-text {
+    font-family: 'Amiri Quran', 'Scheherazade New', 'Traditional Arabic', serif;
+    font-size: 27px; line-height: 2.6; text-align: justify; color: var(--quran-text);
+  }
   .ayah-item { cursor: pointer; border-radius: 6px; padding: 2px 3px; }
   .ayah-item.bookmarked-ayah { background: rgba(212, 175, 55, 0.42); border-bottom: 2.5px solid #b45309; }
-  .ayah-ornament { display: inline-flex; align-items: center; justify-content: center; font-family: 'Cairo', sans-serif; font-size: 12.5px; font-weight: bold; color: var(--primary); border: 1.5px solid var(--gold); background: rgba(197, 155, 39, 0.18); border-radius: 50%; min-width: 28px; height: 28px; padding: 0 5px; margin: 0 4px; vertical-align: middle; }
+  .ayah-ornament {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: 'Cairo', sans-serif; font-size: 12px; font-weight: 800;
+    color: var(--primary); border: 1.5px solid var(--gold);
+    background: rgba(212, 175, 55, 0.2); border-radius: 50%;
+    min-width: 28px; height: 28px; padding: 0 5px; margin: 0 4px; vertical-align: middle;
+  }
   body.dark-mode .ayah-ornament { color: #fde68a; }
   .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
-  .cat-btn { background: var(--card); color: var(--text); border: 1.5px solid var(--gold); padding: 7px 14px; border-radius: 20px; font-weight: bold; white-space: nowrap; cursor: pointer; font-family: inherit; }
+  .cat-btn {
+    background: var(--card); color: var(--text); border: 1.5px solid var(--gold);
+    padding: 7px 14px; border-radius: 20px; font-weight: 700; white-space: nowrap; cursor: pointer; font-family: inherit;
+  }
   .cat-btn.active { background: var(--primary); color: #fde68a; }
-  .content-card { background: var(--card); border: 1px solid var(--border); border-right: 5px solid var(--primary); border-radius: 12px; padding: 15px; margin-bottom: 12px; line-height: 1.85; }
-  .count-pill { background: var(--primary); color: #fde68a; border: 1.5px solid var(--gold); padding: 8px 16px; border-radius: 25px; font-weight: bold; font-size: 13px; cursor: pointer; margin-top: 6px; display: inline-block; font-family: inherit; }
-  .count-pill.completed { background: #15803d; color: #fff; opacity: 0.75; }
-  .prayer-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-bottom: 1px solid var(--border); font-size: 16px; font-weight: bold; }
-  .next-prayer-box { background: linear-gradient(135deg, #072617, #145335); color: #fde68a; border: 2px solid var(--gold); border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 12px; }
-  .khatmah-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; }
-  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 65px; background: var(--card); border-top: 2px solid var(--gold); display: flex; justify-content: space-around; align-items: center; z-index: 600; }
-  .nav-item { text-align: center; cursor: pointer; color: #64748b; font-size: 11px; font-weight: bold; flex: 1; }
+  .content-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-right: 5px solid var(--primary); border-radius: 14px;
+    padding: 15px; margin-bottom: 12px; line-height: 1.85; box-shadow: var(--shadow);
+  }
+  .count-pill {
+    background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+    color: #fde68a; border: 1.5px solid var(--gold); padding: 8px 18px;
+    border-radius: 25px; font-weight: 700; font-size: 13px; cursor: pointer;
+    margin-top: 6px; display: inline-block; font-family: inherit;
+  }
+  .count-pill.completed { background: #15803d; color: #fff; opacity: 0.78; }
+  .prayer-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 15px; border-bottom: 1px solid var(--border); font-size: 16px; font-weight: 700;
+  }
+  .next-prayer-box {
+    background: linear-gradient(135deg, #042115, var(--primary), var(--primary-mid));
+    color: #fde68a; border: 2px solid var(--gold); border-radius: 16px;
+    padding: 16px; text-align: center; margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .khatmah-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 14px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 8px;
+  }
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 66px;
+    background: var(--card); border-top: 2px solid var(--gold);
+    display: flex; justify-content: space-around; align-items: center; z-index: 600;
+    box-shadow: 0 -3px 12px rgba(0,0,0,0.08);
+  }
+  .nav-item { text-align: center; cursor: pointer; color: #64748b; font-size: 11px; font-weight: 700; flex: 1; }
   .nav-item.active { color: var(--primary); }
   body.dark-mode .nav-item.active { color: #fde68a; }
-  .nav-item span { display: block; font-size: 19px; margin-bottom: 2px; }
-  #tafsirModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 9999; align-items: center; justify-content: center; padding: 15px; }
-  .modal-card { background: var(--card); color: var(--text); border: 3px solid var(--gold); border-radius: 16px; max-width: 580px; width: 100%; padding: 20px; max-height: 88vh; overflow-y: auto; }
+  .nav-item span { display: block; font-size: 20px; margin-bottom: 2px; }
+  #tafsirModal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+    z-index: 9999; align-items: center; justify-content: center; padding: 15px;
+  }
+  .modal-card {
+    background: var(--card); color: var(--text); border: 3px solid var(--gold);
+    border-radius: 18px; max-width: 580px; width: 100%; padding: 20px; max-height: 88vh; overflow-y: auto;
+  }
 </style>
 </head>
 <body>
@@ -88,7 +216,7 @@
 </div>
 <div class="hijri-bar" id="hijriDateBanner">📅 المصحف والموسوعة الإسلامية الشاملة</div>
 <div class="sadaqah-strip">
-  🤲 صدقة جارية على روحي — تطوير: <strong>أحمد صبري علي</strong> | للتواصل وطلب الإضافات:
+  🤲 صدقة جارية على روحي — تطوير: <strong>أحمد صبري علي</strong> | للتواصل:
   <a href="tel:01010292494">📞 01010292494</a>
 </div>
 <div id="page_home" class="page active">
@@ -97,7 +225,7 @@
     <small id="homeNextPrayerLabel">🕌 مواقيت الصلاة والأذان تعمل بدون نت</small>
     <div class="bookmark-banner">
       <div id="bookmarkInfoText" style="font-size:12.5px; font-weight:bold;">🔖 العلامة المرجعية: لم يتم حفظ علامة بعد</div>
-      <button class="icon-btn" style="background:var(--gold); color:#072617;" onclick="goBookmark()">الانتقال للعلامة ◀</button>
+      <button class="icon-btn" style="background:var(--gold); color:#042115;" onclick="goBookmark()">الانتقال للعلامة ◀</button>
     </div>
   </div>
   <div class="menu-grid">
@@ -142,14 +270,16 @@
     </div>
     <audio id="surahAudioPlayer" controls preload="none" style="width:100%; height:36px;"></audio>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-      <button id="saveAudioOfflineBtn" class="icon-btn" style="background:#15803d; flex:1;" onclick="downloadSurahAudioOffline()">📥 حفظ تلاوة السورة بدون نت</button>
+      <button id="saveAudioOfflineBtn" class="icon-btn" style="background:#15803d; flex:1;" onclick="downloadSurahAudioOffline()">📥 تحميل التلاوة داخل التطبيق (بدون نت)</button>
       <small id="offlineAudioStatus" style="font-weight:bold; color:var(--primary);"></small>
     </div>
   </div>
   <div class="mushaf-toolbar">
-    <button class="icon-btn" style="background:#fffdf7; color:#1e293b;" onclick="setPaperTheme('light')">📄 ورق أبيض</button>
-    <button class="icon-btn" style="background:#f5ebd6; color:#2c1e0f;" onclick="setPaperTheme('sepia')">📜 ورق مصحف دافئ</button>
-    <button class="icon-btn" style="background:#0f172a; color:#fde68a;" onclick="setPaperTheme('dark')">🌙 ليلي</button>
+    <button class="icon-btn" style="background:var(--primary); color:#fde68a;" onclick="setQuranFont('othmani')">🖋️ خط عثماني</button>
+    <button class="icon-btn" style="background:var(--primary); color:#fde68a;" onclick="setQuranFont('scheherazade')">📖 خط المصحف</button>
+    <button class="icon-btn" style="background:var(--primary); color:#fde68a;" onclick="setQuranFont('cairo')">🔤 خط نسخ واضح</button>
+    <button class="icon-btn" style="background:#fffdf8; color:#1e293b;" onclick="setPaperTheme('light')">📄 أبيض</button>
+    <button class="icon-btn" style="background:#f6ecd7; color:#2a1b0d;" onclick="setPaperTheme('sepia')">📜 دافئ</button>
   </div>
   <div class="mushaf-page-frame">
     <div class="surah-ornate-header">
@@ -171,10 +301,10 @@
         <option value="madinah">🕌 أذان المسجد النبوي الشريف</option>
         <option value="refaat">🎙️ أذان الشيخ محمد رفعت</option>
       </select>
-      <button id="downloadAdhanOfflineBtn" class="icon-btn" style="width:100%; margin-top:6px; background:#b45309;" onclick="downloadCurrentAdhanOffline()">📥 حفظ صوت هذا المؤذن للعمل بدون نت</button>
+      <button id="downloadAdhanOfflineBtn" class="icon-btn" style="width:100%; margin-top:6px; background:#b45309;" onclick="downloadCurrentAdhanOffline()">📥 تحميل صوت هذا المؤذن داخل التطبيق</button>
     </div>
     <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
-      <button id="adhanToggleBtn" class="icon-btn" style="background:var(--gold); color:#072617;" onclick="toggleAdhanAlert()">🔔 تفعيل تنبيه المؤذن</button>
+      <button id="adhanToggleBtn" class="icon-btn" style="background:var(--gold); color:#042115;" onclick="toggleAdhanAlert()">🔔 تفعيل تنبيه المؤذن</button>
       <button class="icon-btn" style="background:#15803d;" onclick="playAdhanSound()">🔊 تشغيل الأذان</button>
       <button class="icon-btn" style="background:#b91c1c;" onclick="stopAdhanSound()">⏹ إيقاف</button>
     </div>
@@ -261,7 +391,7 @@
       <strong id="mTitle" style="color:var(--primary);">التفسير الميسر</strong>
       <button class="icon-btn" style="background:#b91c1c;" onclick="document.getElementById('tafsirModal').style.display='none'">✖ إغلاق</button>
     </div>
-    <div id="mAyah" style="font-family:'Amiri Quran', 'Traditional Arabic', serif; font-size:24px; color:var(--gold); margin-bottom:10px;"></div>
+    <div id="mAyah" style="font-family:'Amiri Quran', 'Scheherazade New', serif; font-size:24px; color:var(--gold); margin-bottom:10px;"></div>
     <div id="mBody" style="font-size:16px; line-height:1.85; margin-bottom:14px;"></div>
     <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; border-top:1px solid var(--border); padding-top:12px;">
       <button id="saveAyahBookmarkBtn" class="count-pill" style="margin:0; background:#b45309;">🔖 حفظ كعلامة</button>
