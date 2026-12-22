@@ -30,19 +30,14 @@ function getAudioBlob(key) {
   });
 }
 
-var reciterMap = {
-  'ar.husary': 'https://mp3quran.net',
-  'ar.minshawi': 'https://mp3quran.net',
-  'ar.abdulbasitmurattal': 'https://mp3quran.net',
-  'ar.alafasy': 'https://mp3quran.net',
-  'ar.mahermuaiqly': 'https://mp3quran.net'
-};
+var CDN_AUDIO = 'https://' + 'cdn.islamic.network' + '/quran/audio-surah/128/';
+var ADHAN_BASE = 'https://' + 'islamcan.com' + '/audio/adhan/';
 
 function getCurrentAudioInfo() {
   var reciter = document.getElementById('reciterSelect').value;
-  var base = reciterMap[reciter] || 'https://mp3quran.net';
-  var padded = String(curSurah).padStart(3, '0');
-  return { url: base + padded + '.mp3', key: reciter + '_' + padded };
+  var url = CDN_AUDIO + reciter + '/' + curSurah + '.mp3';
+  var key = reciter + '_' + curSurah;
+  return { url: url, key: key };
 }
 
 function updateReciterAudio() {
@@ -111,10 +106,10 @@ var adhanEnabled = localStorage.getItem('adhan_alert_on') !== '0';
 var savedMuezzin = localStorage.getItem('selected_muezzin_file') || 'makkah';
 var todayPrayersList = [];
 var lastAlertedPrayer = '';
-var adhanUrls = {
-  makkah: 'https://islamcan.com',
-  madinah: 'https://islamcan.com',
-  refaat: 'https://islamcan.com'
+var adhanFiles = {
+  makkah: ADHAN_BASE + 'azan1.mp3',
+  madinah: ADHAN_BASE + 'azan2.mp3',
+  refaat: ADHAN_BASE + 'azan15.mp3'
 };
 document.getElementById('muezzinSelect').value = savedMuezzin;
 
@@ -131,7 +126,7 @@ function downloadCurrentAdhanOffline() {
   var btn = document.getElementById('downloadAdhanOfflineBtn');
   btn.disabled = true;
   btn.textContent = '⏳ جاري حفظ صوت الأذان داخل التطبيق...';
-  downloadFileWithProgress(adhanUrls[savedMuezzin], function(pct) {
+  downloadFileWithProgress(adhanFiles[savedMuezzin], function(pct) {
     btn.textContent = '⏳ جاري التحميل... ' + pct + '%';
   })
     .then(function(blob) { return saveAudioBlob('ADHAN_' + savedMuezzin, blob); })
@@ -202,8 +197,7 @@ function playAdhanSound(prayerName) {
     if (blob) {
       aud.src = URL.createObjectURL(blob);
     } else {
-      aud.src = adhanUrls[savedMuezzin];
-      playOfflineBackupTone();
+      aud.src = adhanFiles[savedMuezzin];
     }
     aud.currentTime = 0;
     aud.play().catch(function() { playOfflineBackupTone(); });
