@@ -1,9 +1,10 @@
 (function() {
+  var CDN_F = 'https://' + 'cdn.jsdelivr.net' + '/gh/google/fonts@main/ofl/';
   var style = document.createElement('style');
   style.textContent = [
-    "@font-face { font-family: 'MushafOthmani'; src: url('https://jsdelivr.net') format('truetype'); font-display: swap; }",
-    "@font-face { font-family: 'MushafNaskh'; src: url('https://jsdelivr.net') format('truetype'); font-display: swap; }",
-    "@font-face { font-family: 'MushafModern'; src: url('https://jsdelivr.net') format('truetype'); font-display: swap; }"
+    "@font-face { font-family: 'MushafOthmani'; src: url('" + CDN_F + "amiriquran/AmiriQuran-Regular.ttf') format('truetype'); font-display: swap; }",
+    "@font-face { font-family: 'MushafNaskh'; src: url('" + CDN_F + "scheherazadenew/ScheherazadeNew-Bold.ttf') format('truetype'); font-display: swap; }",
+    "@font-face { font-family: 'MushafModern'; src: url('" + CDN_F + "cairo/Cairo%5Bslnt%2Cwght%5D.ttf') format('truetype'); font-display: swap; }"
   ].join('\n');
   document.head.appendChild(style);
 
@@ -26,6 +27,7 @@
   };
   setTimeout(function() { window.setQuranFont('othmani'); }, 300);
 
+  var EA_BASE = 'https://' + 'everyayah.com' + '/data/';
   var everyAyahFolders = {
     'ar.husary': 'Husary_128kbps',
     'ar.minshawi': 'Minshawy_Murattal_128kbps',
@@ -34,14 +36,13 @@
     'ar.mahermuaiqly': 'MaherAlMuaiqly128kbps'
   };
 
-  var ayahPlayIndex = 0;
-  var isSurahPlaying = false;
+  var ayahPlayIndex = 1;
 
   function getAyahUrl(reciterKey, surahNum, ayahNum) {
     var folder = everyAyahFolders[reciterKey] || 'Husary_128kbps';
     var s3 = String(surahNum).padStart(3, '0');
     var a3 = String(ayahNum).padStart(3, '0');
-    return 'https://everyayah.com' + folder + '/' + s3 + a3 + '.mp3';
+    return EA_BASE + folder + '/' + s3 + a3 + '.mp3';
   }
 
   window.updateReciterAudio = function() {
