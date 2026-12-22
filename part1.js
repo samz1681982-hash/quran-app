@@ -20,7 +20,13 @@ var quranData = window.OFFLINE_QURAN || [];
 var tafsirData = window.OFFLINE_TAFSIR || [];
 var lib = window.ISLAMIC_LIBRARY || {};
 var curSurah = 1;
-var fontSize = 28;
+var fontSize = 27;
+
+function setPaperTheme(mode) {
+  document.body.classList.remove('sepia-mode', 'dark-mode');
+  if (mode === 'sepia') document.body.classList.add('sepia-mode');
+  if (mode === 'dark') document.body.classList.add('dark-mode');
+}
 
 function getBookmark() {
   try { return JSON.parse(localStorage.getItem('quran_exact_bookmark') || 'null'); } catch (e) { return null; }
@@ -74,7 +80,7 @@ function renderFavorites() {
   favs.forEach(function(f, idx) {
     var div = document.createElement('div');
     div.className = 'content-card';
-    div.innerHTML = '<div style="display:flex; justify-content:space-between;"><strong style="color:var(--primary);">' + f.surahName + ' — آية (' + f.ayahNum + ')</strong><button class="icon-btn" style="background:#b91c1c;" onclick="delFav(' + idx + ')">حذف</button></div><p style="font-family:Traditional Arabic,serif; font-size:23px; margin:8px 0;">' + f.text + '</p><button class="count-pill" style="margin:0;" onclick="openSurah(' + f.surahNum + ',' + f.ayahNum + ')">الذهاب للآية</button>';
+    div.innerHTML = '<div style="display:flex; justify-content:space-between;"><strong style="color:var(--primary);">' + f.surahName + ' — آية (' + f.ayahNum + ')</strong><button class="icon-btn" style="background:#b91c1c;" onclick="delFav(' + idx + ')">حذف</button></div><p style="font-family:Amiri Quran,Traditional Arabic,serif; font-size:23px; margin:8px 0;">' + f.text + '</p><button class="count-pill" style="margin:0;" onclick="openSurah(' + f.surahNum + ',' + f.ayahNum + ')">الذهاب للآية</button>';
     box.appendChild(div);
   });
 }
@@ -93,7 +99,7 @@ function buildSurahList(list) {
     var typeAr = s.revelationType === 'Meccan' ? 'مكية' : 'مدنية';
     var row = document.createElement('div');
     row.className = 'surah-row';
-    row.innerHTML = '<div><span class="surah-badge">' + s.number + '</span><strong>' + s.name + '</strong></div><small>' + typeAr + ' • ' + s.ayahs.length + ' آية</small>';
+    row.innerHTML = '<div class="surah-left"><div class="surah-star-badge"><span>' + s.number + '</span></div><div><div class="surah-name-ar">' + s.name + '</div><small style="color:#64748b;">ترتيبها: ' + s.number + ' • ' + typeAr + '</small></div></div><span class="surah-meta-tag">' + s.ayahs.length + ' آية</span>';
     row.onclick = function() { openSurah(s.number, null); };
     box.appendChild(row);
   });
@@ -110,7 +116,7 @@ function openSurah(num, highlightAyah) {
   if (!s) return;
   var bm = getBookmark();
   document.getElementById('readerSurahName').textContent = s.name;
-  document.getElementById('readerSurahMeta').textContent = (s.revelationType === 'Meccan' ? 'مكية' : 'مدنية') + ' • ' + s.ayahs.length + ' آية';
+  document.getElementById('readerSurahMeta').textContent = 'سورة رقم (' + s.number + ') • ' + (s.revelationType === 'Meccan' ? 'مكية' : 'مدنية') + ' • عدد آياتها: ' + s.ayahs.length;
   document.getElementById('readerBismillah').style.display = (num === 1 || num === 9) ? 'none' : 'block';
   var box = document.getElementById('readerAyahs');
   box.innerHTML = '';
@@ -123,7 +129,7 @@ function openSurah(num, highlightAyah) {
     var isBm = (bm && bm.surahNum === num && bm.ayahNum === a.numberInSurah) || (highlightAyah === a.numberInSurah);
     sp.className = 'ayah-item' + (isBm ? ' bookmarked-ayah' : '');
     sp.id = 'ayah_el_' + a.numberInSurah;
-    sp.innerHTML = txt + ' <span class="ayah-num">' + a.numberInSurah + '</span> ';
+    sp.innerHTML = txt + ' <span class="ayah-ornament">﴿' + a.numberInSurah + '﴾</span> ';
     sp.onclick = function() {
       document.getElementById('mTitle').textContent = '📖 ' + s.name + ' — آية (' + a.numberInSurah + ')';
       document.getElementById('mAyah').textContent = txt;
@@ -132,7 +138,7 @@ function openSurah(num, highlightAyah) {
       document.getElementById('addFavAyahBtn').onclick = function() { addFavoriteAyah(num, s.name, a.numberInSurah, txt); };
       document.getElementById('shareAyahBtn').onclick = function() {
         var shareText = '﴿' + txt + '﴾ [' + s.name + ': ' + a.numberInSurah + ']\n🤲 صدقة جارية — المصحف والموسوعة الإسلامية';
-        window.open('https://' + 'wa.me/?text=' + encodeURIComponent(shareText), '_blank');
+        window.open('https://wa.me' + encodeURIComponent(shareText), '_blank');
       };
       document.getElementById('tafsirModal').style.display = 'flex';
     };
