@@ -1,0 +1,255 @@
+var audioDbPromise = new Promise(function(resolve) {
+  try {
+    var req = indexedDB.open('QuranAudioOfflineDB', 1);
+    req.onupgradeneeded = function(e) { e.target.result.createObjectStore('audioStore'); };
+    req.onsuccess = function(e) { resolve(e.target.result); };
+    req.onerror = function() { resolve(null); };
+  } catch (e) { resolve(null); }
+});
+
+function saveAudioBlob(key, blob) {
+  return audioDbPromise.then(function(db) {
+    if (!db) return;
+    return new Promise(function(res) {
+      var tx = db.transaction('audioStore', 'readwrite');
+      tx.objectStore('audioStore').put(blob, key);
+      tx.oncomplete = function() { res(); };
+    });
+  });
+}
+function getAudioBlob(key) {
+  return audioDbPromise.then(function(db) {
+    if (!db) return null;
+    return new Promise(function(res) {
+      var tx = db.transaction('audioStore', 'readonly');
+      var r = tx.objectStore('audioStore').get(key);
+      r.onsuccess = function() { res(r.result); };
+      r.onerror = function() { res(null); };
+    });
+  });
+}
+
+function getCurrentAudioInfo() {
+  var parts = document.getElementById('reciterSelect').value.split('|');
+  var padded = String(curSurah).padStart(3, '0');
+  return { url: 'https://' + parts[0] + '.mp3quran.net/' + parts[1] + '/' + padded + '.mp3', key: parts[1] + '_' + padded };
+}
+function updateReciterAudio() {
+  var info = getCurrentAudioInfo();
+  var player = document.getElementById('surahAudioPlayer');
+  var statusEl = document.getElementById('offlineAudioStatus');
+  var dlBtn = document.getElementById('saveAudioOfflineBtn');
+  if (!player) return;
+  getAudioBlob(info.key).then(function(blob) {
+    if (blob) {
+      player.src = URL.createObjectURL(blob);
+      statusEl.textContent = '✅ محفوظة بدون نت';
+      dlBtn.textContent = '✅ التلاوة محمّلة على هاتفك';
+    } else {
+      player.src = info.url;
+      statusEl.textContent = '🌐 بث مباشر بالإنترنت';
+      dlBtn.textContent = '📥 تحميل تلاوة هذه السورة بدون نت';
+    }
+  });
+}
+function downloadSurahAudioOffline() {
+  var info = getCurrentAudioInfo();
+  var dlBtn = document.getElementById('saveAudioOfflineBtn');
+  dlBtn.disabled = true;
+  dlBtn.textContent = '⏳ جاري تحميل التلاوة...';
+  fetch(info.url).then(function(r) { return r.blob(); }).then(function(b) { return saveAudioBlob(info.key, b); }).then(function() {
+    dlBtn.disabled = false; updateReciterAudio(); alert('✅ تم تحميل التلاوة وحفظها بدون نت!');
+  }).catch(function() {
+    dlBtn.disabled = false; dlBtn.textContent = '📥 إعادة المحاولة'; alert('⚠️ تأكد من الاتصال بالإنترنت أثناء التحميل.');
+  });
+}
+
+var adhanEnabled = localStorage.getItem('adhan_alert_on') !== '0';
+var savedMuezzin = localStorage.getItem('selected_muezzin_file') || 'makkah';
+var todayPrayersList = [];
+var lastAlertedPrayer = '';
+var adhanUrls = {
+  makkah: 'https://' + 'islamcan.com',
+  madinah: 'https://' + 'islamcan.com',
+  refaat: 'https://' + 'islamcan.com'
+};
+document.getElementById('muezzinSelect').value = savedMuezzin;
+
+function refreshAdhanOfflineStatus() {
+  var btn = document.getElementById('downloadAdhanOfflineBtn');
+  if (!btn) return;
+  getAudioBlob('ADHAN_' + savedMuezzin).then(function(blob) {
+    btn.textContent = blob ? '✅ صوت هذا المؤذن محفوظ بدون نت 100%' : '📥 تحميل وحفظ صوت هذا المؤذن بدون نت';
+    btn.style.background = blob ? '#15803d' : '#b45309';
+  });
+}
+function downloadCurrentAdhanOffline() {
+  var btn = document.getElementById('downloadAdhanOfflineBtn');
+  btn.disabled = true; btn.textContent = '⏳ جاري تحميل صوت الأذان...';
+  fetch(adhanUrls[savedMuezzin]).then(function(r) { return r.blob(); }).then(function(b) { return saveAudioBlob('ADHAN_' + savedMuezzin, b); }).then(function() {
+    btn.disabled = false; refreshAdhanOfflineStatus(); alert('✅ تم حفظ الأذان على هاتفك للعمل بدون نت!');
+  }).catch(function() {
+    btn.disabled = false; refreshAdhanOfflineStatus(); alert('⚠️ تأكد من الاتصال بالإنترنت للتحميل لأول مرة.');
+  });
+}
+function saveMuezzinChoice() {
+  savedMuezzin = document.getElementById('muezzinSelect').value;
+  localStorage.setItem('selected_muezzin_file', savedMuezzin);
+  refreshAdhanOfflineStatus();
+}
+function updateAdhanBtnUI() {
+  var btn = document.getElementById('adhanToggleBtn');
+  if (!btn) return;
+  btn.textContent = adhanEnabled ? '🔔 المؤذن: مُفعّل ✅' : '🔔 تفعيل تنبيه المؤذن';
+  btn.style.background = adhanEnabled ? '#15803d' : 'var(--gold)';
+  btn.style.color = adhanEnabled ? '#fff' : '#072617';
+}
+function toggleAdhanAlert() {
+  adhanEnabled = !adhanEnabled;
+  localStorage.setItem('adhan_alert_on', adhanEnabled ? '1' : '0');
+  updateAdhanBtnUI();
+  if (adhanEnabled) playAdhanSound();
+}
+function playAdhanSound() {
+  var aud = document.getElementById('adhanAudioPlayer');
+  if (!aud) return;
+  getAudioBlob('ADHAN_' + savedMuezzin).then(function(blob) {
+    aud.src = blob ? URL.createObjectURL(blob) : adhanUrls[savedMuezzin];
+    aud.currentTime = 0; aud.play().catch(function() {});
+  });
+}
+function stopAdhanSound() {
+  var aud = document.getElementById('adhanAudioPlayer');
+  if (aud) { aud.pause(); aud.currentTime = 0; }
+}
+
+function calcPrayerTimes() {
+  var coords = document.getElementById('citySelect').value.split('|');
+  var lat = parseFloat(coords[0]), lon = parseFloat(coords[1]);
+  var now = new Date();
+  var dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+  var decl = 23.45 * Math.sin((2 * Math.PI / 365) * (dayOfYear - 81)) * (Math.PI / 180);
+  var latRad = lat * (Math.PI / 180);
+  var eqTime = 9.87 * Math.sin(2 * (2 * Math.PI / 365) * (dayOfYear - 81)) - 7.53 * Math.cos((2 * Math.PI / 365) * (dayOfYear - 81)) - 1.5 * Math.sin((2 * Math.PI / 365) * (dayOfYear - 81));
+  var solarNoon = 12 + (30 - lon) / 15 - eqTime / 60;
+  function hourAngle(angle) {
+    var cosH = (Math.sin(angle * Math.PI / 180) - Math.sin(latRad) * Math.sin(decl)) / (Math.cos(latRad) * Math.cos(decl));
+    return Math.acos(Math.max(-1, Math.min(1, cosH))) * (180 / Math.PI) / 15;
+  }
+  function toDateObj(h) {
+    h = (h + 24) % 24;
+    var hr = Math.floor(h), mn = Math.round((h - hr) * 60);
+    if (mn === 60) { hr++; mn = 0; }
+    var d = new Date(); d.setHours(hr, mn, 0, 0); return d;
+  }
+  function fmt(d) {
+    var hr = d.getHours(), mn = d.getMinutes();
+    return String(hr % 12 || 12).padStart(2, '0') + ':' + String(mn).padStart(2, '0') + ' ' + (hr >= 12 ? 'م' : 'ص');
+  }
+  var asrAngle = Math.atan(1 / (1 + Math.tan(Math.abs(latRad - decl)))) * (180 / Math.PI);
+  todayPrayersList = [
+    { name: 'الفجر', icon: '🌅', time: toDateObj(solarNoon - hourAngle(-19.5)), isPrayer: true },
+    { name: 'الشروق', icon: '☀️', time: toDateObj(solarNoon - hourAngle(-0.833)), isPrayer: false },
+    { name: 'الظهر', icon: '🕛', time: toDateObj(solarNoon + 0.03), isPrayer: true },
+    { name: 'العصر', icon: '🌤️', time: toDateObj(solarNoon + hourAngle(asrAngle)), isPrayer: true },
+    { name: 'المغرب', icon: '🌇', time: toDateObj(solarNoon + hourAngle(-0.833)), isPrayer: true },
+    { name: 'العشاء', icon: '🌙', time: toDateObj(solarNoon + hourAngle(-17.5)), isPrayer: true }
+  ];
+  var html = '';
+  todayPrayersList.forEach(function(r) {
+    html += '<div class="prayer-row"><span>' + r.icon + ' ' + r.name + '</span><span style="color:var(--primary);">' + fmt(r.time) + '</span></div>';
+  });
+  document.getElementById('prayerTimesBox').innerHTML = html;
+}
+
+function tickPrayerCountdown() {
+  if (todayPrayersList.length === 0) return;
+  var now = new Date(), nextP = null;
+  for (var i = 0; i < todayPrayersList.length; i++) {
+    if (todayPrayersList[i].isPrayer && todayPrayersList[i].time > now) { nextP = todayPrayersList[i]; break; }
+  }
+  if (!nextP) nextP = { name: 'الفجر', time: new Date(todayPrayersList[0].time.getTime() + 86400000) };
+  var diff = Math.max(0, Math.floor((nextP.time - now) / 1000));
+  var hh = String(Math.floor(diff / 3600)).padStart(2, '0');
+  var mm = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+  var ss = String(diff % 60).padStart(2, '0');
+  document.getElementById('nextPrayerName').textContent = nextP.name;
+  document.getElementById('prayerCountdown').textContent = hh + ':' + mm + ':' + ss;
+  var homeLbl = document.getElementById('homeNextPrayerLabel');
+  if (homeLbl) homeLbl.textContent = '🕌 الصلاة القادمة (' + nextP.name + ') بعد ' + hh + ':' + mm + ':' + ss;
+  if (diff <= 1 && adhanEnabled && lastAlertedPrayer !== nextP.name) { lastAlertedPrayer = nextP.name; playAdhanSound(); }
+}
+
+var khatmahDone = JSON.parse(localStorage.getItem('khatmah_juz_done') || '{}');
+function renderKhatmah() {
+  var days = parseInt(document.getElementById('khatmahDays').value, 10), perDay = 30 / days, box = document.getElementById('khatmahListBox'), completedCount = 0;
+  box.innerHTML = '';
+  for (var j = 1; j <= 30; j++) {
+    if (khatmahDone[j]) completedCount++;
+    var div = document.createElement('div'); div.className = 'khatmah-item';
+    div.innerHTML = '<div><strong>الجزء (' + j + ')</strong> <small>• يوم ' + Math.ceil(j / perDay) + '</small></div>';
+    var btn = document.createElement('button'); btn.className = 'count-pill' + (khatmahDone[j] ? ' completed' : ''); btn.style.margin = '0';
+    btn.textContent = khatmahDone[j] ? '✅ تمت' : 'تحديد';
+    (function(jn) { btn.onclick = function() { khatmahDone[jn] = !khatmahDone[jn]; localStorage.setItem('khatmah_juz_done', JSON.stringify(khatmahDone)); renderKhatmah(); }; })(j);
+    div.appendChild(btn); box.appendChild(div);
+  }
+  document.getElementById('khatmahProgressText').textContent = 'الإنجاز: ' + completedCount + ' من 30 جزءاً';
+}
+
+function calcZakat() {
+  var m = parseFloat(document.getElementById('zakatMoney').value || '0'), g = parseFloat(document.getElementById('goldPrice').value || '4000'), nisab = 85 * g;
+  document.getElementById('zakatResultBox').innerHTML = m < nisab ? '💡 أقل من النصاب (' + nisab.toLocaleString() + ' ج)' : '✅ الزكاة الواجبة: ' + (m * 0.025).toLocaleString() + ' جنيهاً';
+}
+
+function normalizeArabic(s) { return s.replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي'); }
+function searchInQuran() {
+  var q = normalizeArabic(document.getElementById('ayahSearchInput').value.trim()), resBox = document.getElementById('searchResultsBox');
+  if (q.length < 2) return;
+  resBox.innerHTML = ''; var found = 0;
+  quranData.forEach(function(s) {
+    s.ayahs.forEach(function(a) {
+      if (normalizeArabic(a.text).indexOf(q) !== -1 && found < 80) {
+        found++; var div = document.createElement('div'); div.className = 'content-card';
+        div.innerHTML = '<strong>' + s.name + ' (' + a.numberInSurah + ')</strong><p style="font-family:Traditional Arabic,serif; font-size:22px;">' + a.text + '</p>';
+        div.onclick = function() { openSurah(s.number, a.numberInSurah); }; resBox.appendChild(div);
+      }
+    });
+  });
+}
+
+function loadAzkarCat(cat, btnEl) {
+  if (btnEl) { document.querySelectorAll('.cat-btn').forEach(function(b) { b.classList.remove('active'); }); btnEl.classList.add('active'); }
+  var box = document.getElementById('azkarCardsBox'); box.innerHTML = '';
+  ((lib.azkar && lib.azkar[cat]) || []).forEach(function(item) {
+    var card = document.createElement('div'); card.className = 'content-card';
+    var pill = document.createElement('button'); pill.className = 'count-pill'; pill.textContent = 'المتبقي: ' + item.count;
+    var rem = item.count;
+    pill.onclick = function() { if (rem > 1) { rem--; pill.textContent = 'المتبقي: ' + rem; } else { pill.textContent = '✅ تم'; pill.classList.add('completed'); } };
+    card.innerHTML = '<div style="font-size:18px; font-weight:bold;">' + item.text + '</div>';
+    card.appendChild(pill); box.appendChild(card);
+  });
+}
+
+if (lib.nawawi) lib.nawawi.forEach(function(h) {
+  document.getElementById('hadithBox').innerHTML += '<div class="content-card"><h3>' + h.num + '. ' + h.title + '</h3><p>' + h.text + '</p><small>' + h.sharh + '</small></div>';
+});
+if (lib.names99) {
+  var grid = '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(145px,1fr)); gap:8px;">';
+  lib.names99.forEach(function(n, i) { grid += '<div class="content-card" style="text-align:center; margin:0;"><small>' + (i+1) + '</small><div style="font-size:20px; font-weight:bold; color:var(--primary);">' + n.name + '</div><small>' + n.meaning + '</small></div>'; });
+  document.getElementById('namesBox').innerHTML = grid + '</div>';
+}
+if (lib.ruqyah) lib.ruqyah.forEach(function(r) {
+  document.getElementById('ruqyahBox').innerHTML += '<div class="content-card"><h3>' + r.title + '</h3><p>' + r.text + '</p></div>';
+});
+
+var tCur = 0, tTot = parseInt(localStorage.getItem('total_tasbih_all') || '0', 10);
+document.getElementById('totalTasbih').textContent = tTot;
+function addTasbih() { tCur++; tTot++; localStorage.setItem('total_tasbih_all', tTot); document.getElementById('tasbihCounter').textContent = tCur; document.getElementById('totalTasbih').textContent = tTot; }
+function zeroTasbih() { tCur = 0; document.getElementById('tasbihCounter').textContent = '0'; }
+function changeFont(d) { fontSize = Math.min(46, Math.max(18, fontSize + d)); document.getElementById('readerAyahs').style.fontSize = fontSize + 'px'; }
+function toggleDark() { document.body.classList.toggle('dark-mode'); }
+
+calcPrayerTimes(); updateAdhanBtnUI(); refreshAdhanOfflineStatus(); renderKhatmah();
+if (quranData.length > 0) buildSurahList(quranData);
+loadAzkarCat('sabah'); refreshBookmarkUI();
+setInterval(tickPrayerCountdown, 1000);
