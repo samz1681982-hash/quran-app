@@ -24,77 +24,97 @@
       el.style.wordSpacing = "1px";
     }
   };
+  setTimeout(function() { window.setQuranFont('othmani'); }, 300);
 
-  setTimeout(function() { window.setQuranFont('othmani'); }, 400);
-
-  var AUDIO_HOST = 'cdn.islamic.network';
-  var AUDIO_PATH = '/quran/audio-surah/128/';
-
-  window.getCurrentAudioInfo = function() {
-    var reciter = document.getElementById('reciterSelect').value;
-    var fullUrl = 'https://' + AUDIO_HOST + AUDIO_PATH + reciter + '/' + curSurah + '.mp3';
-    return {
-      url: fullUrl,
-      key: reciter + '_' + curSurah
-    };
+  var everyAyahFolders = {
+    'ar.husary': 'Husary_128kbps',
+    'ar.minshawi': 'Minshawy_Murattal_128kbps',
+    'ar.abdulbasitmurattal': 'Abdul_Basit_Murattal_192kbps',
+    'ar.alafasy': 'Alafasy_128kbps',
+    'ar.mahermuaiqly': 'MaherAlMuaiqly128kbps'
   };
 
+  var ayahPlayIndex = 0;
+  var isSurahPlaying = false;
+
+  function getAyahUrl(reciterKey, surahNum, ayahNum) {
+    var folder = everyAyahFolders[reciterKey] || 'Husary_128kbps';
+    var s3 = String(surahNum).padStart(3, '0');
+    var a3 = String(ayahNum).padStart(3, '0');
+    return 'https://everyayah.com' + folder + '/' + s3 + a3 + '.mp3';
+  }
+
   window.updateReciterAudio = function() {
-    var info = window.getCurrentAudioInfo();
+    var reciter = document.getElementById('reciterSelect').value;
     var player = document.getElementById('surahAudioPlayer');
     var statusEl = document.getElementById('offlineAudioStatus');
     var dlBtn = document.getElementById('saveAudioOfflineBtn');
     if (!player) return;
 
-    getAudioBlob(info.key).then(function(blob) {
+    ayahPlayIndex = 1;
+    var firstKey = 'AYAH_' + reciter + '_' + curSurah + '_1';
+
+    getAudioBlob(firstKey).then(function(blob) {
       if (blob) {
         player.src = URL.createObjectURL(blob);
-        statusEl.textContent = '✅ محفوظة بدون نت';
+        statusEl.textContent = '✅ السورة محفوظة بدون نت';
         dlBtn.textContent = '✅ التلاوة محمّلة داخل التطبيق';
         dlBtn.style.background = '#063723';
       } else {
-        player.src = info.url;
-        statusEl.textContent = '🌐 بث مباشر';
-        dlBtn.textContent = '📥 تحميل التلاوة داخل التطبيق (بدون نت)';
+        player.src = getAyahUrl(reciter, curSurah, 1);
+        statusEl.textContent = '🌐 بث مباشر (آية بآية)';
+        dlBtn.textContent = '📥 تحميل تلاوة السورة كاملة (بدون نت)';
         dlBtn.style.background = '#15803d';
       }
     });
+
+    player.onended = function() {
+      var sObj = quranData[curSurah - 1];
+      if (!sObj || ayahPlayIndex >= sObj.ayahs.length) return;
+      ayahPlayIndex++;
+      var nextKey = 'AYAH_' + reciter + '_' + curSurah + '_' + ayahPlayIndex;
+      getAudioBlob(nextKey).then(function(blob) {
+        player.src = blob ? URL.createObjectURL(blob) : getAyahUrl(reciter, curSurah, ayahPlayIndex);
+        player.play().catch(function() {});
+      });
+    };
   };
 
   window.downloadSurahAudioOffline = function() {
-    var info = window.getCurrentAudioInfo();
+    var reciter = document.getElementById('reciterSelect').value;
+    var sObj = quranData[curSurah - 1];
+    if (!sObj) return;
+    var totalAyahs = sObj.ayahs.length;
     var dlBtn = document.getElementById('saveAudioOfflineBtn');
     dlBtn.disabled = true;
-    dlBtn.textContent = '⏳ جاري التحميل داخل التطبيق... 0%';
 
-    var xhr = new XMLHttpRequest();
-    xhr.open('GET', info.url, true);
-    xhr.responseType = 'blob';
-    xhr.onprogress = function(e) {
-      if (e.lengthComputable) {
-        var pct = Math.round((e.loaded / e.total) * 100);
-        dlBtn.textContent = '⏳ جاري التحميل داخل التطبيق... ' + pct + '%';
-      }
-    };
-    xhr.onload = function() {
-      if (xhr.status === 200 && xhr.response) {
-        saveAudioBlob(info.key, xhr.response).then(function() {
-          dlBtn.disabled = false;
-          window.updateReciterAudio();
-          alert('✅ تم تحميل السورة وحفظها داخل التطبيق بنجاح! تعمل الآن بدون نت.');
-        });
-      } else {
+    var current = 1;
+    function downloadNextAyah() {
+      if (current > totalAyahs) {
         dlBtn.disabled = false;
-        dlBtn.textContent = '📥 إعادة محاولة التحميل';
-        alert('⚠️ تعذر التحميل (رمز الخطأ: ' + xhr.status + ')، حاول مرة أخرى.');
+        window.updateReciterAudio();
+        alert('✅ تم تحميل السورة كاملة (' + totalAyahs + ' آية) داخل التطبيق! تعمل الآن بدون نت 100%.');
+        return;
       }
-    };
-    xhr.onerror = function() {
-      dlBtn.disabled = false;
-      dlBtn.textContent = '📥 إعادة محاولة التحميل';
-      alert('⚠️ تعذر الاتصال بالسيرفر، تأكد من الشبكة وحاول مجدداً.');
-    };
-    xhr.send();
+      var pct = Math.round(((current - 1) / totalAyahs) * 100);
+      dlBtn.textContent = '⏳ جاري حفظ الآيات... ' + pct + '% (' + current + '/' + totalAyahs + ')';
+      var url = getAyahUrl(reciter, curSurah, current);
+      var key = 'AYAH_' + reciter + '_' + curSurah + '_' + current;
+
+      fetch(url)
+        .then(function(r) { if (!r.ok) throw new Error(); return r.blob(); })
+        .then(function(b) { return saveAudioBlob(key, b); })
+        .then(function() {
+          current++;
+          downloadNextAyah();
+        })
+        .catch(function() {
+          dlBtn.disabled = false;
+          dlBtn.textContent = '📥 إعادة محاولة التحميل';
+          alert('⚠️ توقف التحميل عند الآية ' + current + '، تأكد من الشبكة وأعد المحاولة.');
+        });
+    }
+    downloadNextAyah();
   };
 
   window.adhanFiles = {
