@@ -30,8 +30,10 @@ function getAudioBlob(key) {
   });
 }
 
-var CDN_AUDIO = 'https://' + 'cdn.islamic.network' + '/quran/audio-surah/128/';
-var ADHAN_BASE = 'https://' + 'islamcan.com' + '/audio/adhan/';
+var CDN_AUDIO = 'https://islamic.network';
+var ADHAN_CDN = 'https://aladhan.com';
+
+var cachedAdhanObjectUrl = null;
 
 function getCurrentAudioInfo() {
   var reciter = document.getElementById('reciterSelect').value;
@@ -107,15 +109,25 @@ var savedMuezzin = localStorage.getItem('selected_muezzin_file') || 'makkah';
 var todayPrayersList = [];
 var lastAlertedPrayer = '';
 var adhanFiles = {
-  makkah: ADHAN_BASE + 'azan1.mp3',
-  madinah: ADHAN_BASE + 'azan2.mp3',
-  refaat: ADHAN_BASE + 'azan15.mp3'
+  makkah: ADHAN_CDN + 'a1.mp3',
+  madinah: ADHAN_CDN + 'a2.mp3',
+  refaat: ADHAN_CDN + 'a4.mp3'
 };
 document.getElementById('muezzinSelect').value = savedMuezzin;
+
+function preloadSavedAdhan() {
+  cachedAdhanObjectUrl = null;
+  getAudioBlob('ADHAN_' + savedMuezzin).then(function(blob) {
+    if (blob) {
+      cachedAdhanObjectUrl = URL.createObjectURL(blob);
+    }
+  });
+}
 
 function refreshAdhanOfflineStatus() {
   var btn = document.getElementById('downloadAdhanOfflineBtn');
   if (!btn) return;
+  preloadSavedAdhan();
   getAudioBlob('ADHAN_' + savedMuezzin).then(function(blob) {
     btn.textContent = blob ? '✅ صوت هذا المؤذن محفوظ داخل التطبيق (بدون نت)' : '📥 تحميل صوت هذا المؤذن داخل التطبيق';
     btn.style.background = blob ? '#15803d' : '#b45309';
@@ -156,52 +168,74 @@ function updateAdhanBtnUI() {
   btn.style.color = adhanEnabled ? '#fff' : '#042115';
 }
 
+function requestAllAppPermissions() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+  if ('wakeLock' in navigator) {
+    navigator.wakeLock.request('screen').catch(function() {});
+  }
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      customLat = pos.coords.latitude;
+      customLon = pos.coords.longitude;
+      localStorage.setItem('user_gps_lat', customLat);
+      localStorage.setItem('user_gps_lon', customLon);
+      calcPrayerTimes(customLat, customLon);
+    }, function() {});
+  }
+}
+
 function toggleAdhanAlert() {
   adhanEnabled = !adhanEnabled;
   localStorage.setItem('adhan_alert_on', adhanEnabled ? '1' : '0');
   updateAdhanBtnUI();
   if (adhanEnabled) {
-    if ('Notification' in window && Notification.permission !== 'granted') {
-      Notification.requestPermission();
-    }
-    if ('wakeLock' in navigator) {
-      navigator.wakeLock.request('screen').catch(function() {});
-    }
+    requestAllAppPermissions();
     playAdhanSound();
   }
 }
 
 function playOfflineBackupTone() {
   try {
-    var ctx = new (window.AudioContext || window.webkitAudioContext)();
-    var notes = [392.00, 440.00, 493.88, 523.25, 493.88, 440.00, 392.00];
-    notes.forEach(function(freq, idx) {
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    var ctx = new AudioCtx();
+    var melody = [
+      { f: 349.23, d: 0.45 }, { f: 440.00, d: 0.45 }, { f: 466.16, d: 0.55 },
+      { f: 440.00, d: 0.45 }, { f: 392.00, d: 0.45 }, { f: 349.23, d: 0.70 }
+    ];
+    var t = ctx.currentTime;
+    melody.forEach(function(n) {
       var osc = ctx.createOscillator();
       var gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.45);
-      gain.gain.setValueAtTime(0.3, ctx.currentTime + idx * 0.45);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (idx + 1) * 0.45);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(n.f, t);
+      gain.gain.setValueAtTime(0.35, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + n.d);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + idx * 0.45);
-      osc.stop(ctx.currentTime + (idx + 1) * 0.45);
+      osc.start(t);
+      osc.stop(t + n.d);
+      t += n.d + 0.05;
     });
   } catch (e) {}
 }
 
 function playAdhanSound(prayerName) {
   var aud = document.getElementById('adhanAudioPlayer');
-  if (!aud) return;
-  getAudioBlob('ADHAN_' + savedMuezzin).then(function(blob) {
-    if (blob) {
-      aud.src = URL.createObjectURL(blob);
-    } else {
-      aud.src = adhanFiles[savedMuezzin];
-    }
+  if (aud) {
+    aud.pause();
+    aud.src = cachedAdhanObjectUrl ? cachedAdhanObjectUrl : adhanFiles[savedMuezzin];
     aud.currentTime = 0;
-    aud.play().catch(function() { playOfflineBackupTone(); });
-  });
+    var playPromise = aud.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(function() {
+        playOfflineBackupTone();
+      });
+    }
+  } else {
+    playOfflineBackupTone();
+  }
   if ('Notification' in window && Notification.permission === 'granted' && prayerName) {
     new Notification('🕌 حان الآن موعد أذان ' + prayerName, {
       body: 'المصحف والموسوعة الإسلامية — صدقة جارية'
@@ -228,10 +262,10 @@ function detectUserGPS() {
     localStorage.setItem('user_gps_lat', customLat);
     localStorage.setItem('user_gps_lon', customLon);
     calcPrayerTimes(customLat, customLon);
-    alert('✅ تم تحديد موقعك الجغرافي وضبط مواقيت الصلاة بدقة!');
+    alert('✅ تم تحديد موقعك الجغرافي (' + customLat.toFixed(2) + ', ' + customLon.toFixed(2) + ') وضبط المواقيت!');
   }, function() {
-    alert('⚠️ يرجى تفعيل خدمة الموقع (GPS) على الهاتف وإعطاء الصلاحية للتطبيق.');
-  });
+    alert('⚠️ يرجى السماح بصلاحية الموقع (Location) من إعدادات الهاتف أو المتصفح.');
+  }, { enableHighAccuracy: true, timeout: 10000 });
 }
 
 function calcPrayerTimes(overrideLat, overrideLon) {
@@ -272,7 +306,7 @@ function calcPrayerTimes(overrideLat, overrideLon) {
     { name: 'العشاء', icon: '🌙', time: toDateObj(solarNoon + hourAngle(-17.5)), isPrayer: true }
   ];
 
-  var html = '<button class="count-pill" style="width:100%; text-align:center; margin-bottom:10px;" onclick="detectUserGPS()">📍 تحديد موقعي تلقائياً (GPS)</button>';
+  var html = '<button class="count-pill" style="width:100%; text-align:center; margin-bottom:10px;" onclick="detectUserGPS()">📍 طلب صلاحية الموقع وتحديد مكاني (GPS)</button>';
   todayPrayersList.forEach(function(r) {
     html += '<div class="prayer-row"><span>' + r.icon + ' ' + r.name + '</span><span style="color:var(--primary);">' + fmt(r.time) + '</span></div>';
   });
@@ -432,4 +466,5 @@ renderKhatmah();
 if (quranData.length > 0) buildSurahList(quranData);
 loadAzkarCat('sabah');
 refreshBookmarkUI();
+requestAllAppPermissions();
 setInterval(tickPrayerCountdown, 1000);
