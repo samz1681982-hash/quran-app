@@ -1,9 +1,9 @@
 (function() {
   var style = document.createElement('style');
   style.textContent = [
-    "@font-face { font-family: 'MushafOthmani'; src: url('https://jsdelivr.net') format('woff2'); font-display: swap; }",
-    "@font-face { font-family: 'MushafNaskh'; src: url('https://jsdelivr.net') format('woff2'); font-display: swap; }",
-    "@font-face { font-family: 'MushafModern'; src: url('https://jsdelivr.net') format('woff2'); font-display: swap; }"
+    "@font-face { font-family: 'MushafOthmani'; src: url('https://jsdelivr.net') format('truetype'); font-display: swap; }",
+    "@font-face { font-family: 'MushafNaskh'; src: url('https://jsdelivr.net') format('truetype'); font-display: swap; }",
+    "@font-face { font-family: 'MushafModern'; src: url('https://jsdelivr.net') format('truetype'); font-display: swap; }"
   ].join('\n');
   document.head.appendChild(style);
 
@@ -27,32 +27,38 @@
 
   setTimeout(function() { window.setQuranFont('othmani'); }, 400);
 
-  var openAudioFolders = {
-    'ar.husary': 'Mahmood_Khaleel_Al-Husary_128kbps',
-    'ar.minshawi': 'Minshawy_Murattal_128kbps',
-    'ar.abdulbasitmurattal': 'Abdul_Basit_Murattal_192kbps',
-    'ar.alafasy': 'Alafasy_128kbps',
-    'ar.mahermuaiqly': 'MaherAlMuaiqly128kbps'
-  };
-
-  var streamServers = {
-    'ar.husary': 'https://mp3quran.net',
-    'ar.minshawi': 'https://server10.mp3quran.net/minsh/',
-    'ar.abdulbasitmurattal': 'https://server7.mp3quran.net/basit/',
-    'ar.alafasy': 'https://mp3quran.net',
-    'ar.mahermuaiqly': 'https://mp3quran.net'
-  };
+  var AUDIO_HOST = 'cdn.islamic.network';
+  var AUDIO_PATH = '/quran/audio-surah/128/';
 
   window.getCurrentAudioInfo = function() {
     var reciter = document.getElementById('reciterSelect').value;
-    var num3 = String(curSurah).padStart(3, '0');
-    var streamUrl = (streamServers[reciter] || 'https://mp3quran.net') + num3 + '.mp3';
-    var downloadUrl = 'https://quranicaudio.com' + (openAudioFolders[reciter] || 'mahmood_khaleel_al-husary') + '/' + num3 + '.mp3';
+    var fullUrl = 'https://' + AUDIO_HOST + AUDIO_PATH + reciter + '/' + curSurah + '.mp3';
     return {
-      url: streamUrl,
-      dlUrl: downloadUrl,
-      key: reciter + '_' + num3
+      url: fullUrl,
+      key: reciter + '_' + curSurah
     };
+  };
+
+  window.updateReciterAudio = function() {
+    var info = window.getCurrentAudioInfo();
+    var player = document.getElementById('surahAudioPlayer');
+    var statusEl = document.getElementById('offlineAudioStatus');
+    var dlBtn = document.getElementById('saveAudioOfflineBtn');
+    if (!player) return;
+
+    getAudioBlob(info.key).then(function(blob) {
+      if (blob) {
+        player.src = URL.createObjectURL(blob);
+        statusEl.textContent = '✅ محفوظة بدون نت';
+        dlBtn.textContent = '✅ التلاوة محمّلة داخل التطبيق';
+        dlBtn.style.background = '#063723';
+      } else {
+        player.src = info.url;
+        statusEl.textContent = '🌐 بث مباشر';
+        dlBtn.textContent = '📥 تحميل التلاوة داخل التطبيق (بدون نت)';
+        dlBtn.style.background = '#15803d';
+      }
+    });
   };
 
   window.downloadSurahAudioOffline = function() {
@@ -62,7 +68,7 @@
     dlBtn.textContent = '⏳ جاري التحميل داخل التطبيق... 0%';
 
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', info.dlUrl, true);
+    xhr.open('GET', info.url, true);
     xhr.responseType = 'blob';
     xhr.onprogress = function(e) {
       if (e.lengthComputable) {
@@ -74,19 +80,19 @@
       if (xhr.status === 200 && xhr.response) {
         saveAudioBlob(info.key, xhr.response).then(function() {
           dlBtn.disabled = false;
-          updateReciterAudio();
+          window.updateReciterAudio();
           alert('✅ تم تحميل السورة وحفظها داخل التطبيق بنجاح! تعمل الآن بدون نت.');
         });
       } else {
         dlBtn.disabled = false;
         dlBtn.textContent = '📥 إعادة محاولة التحميل';
-        alert('⚠️ لم يكتمل التحميل، حاول مرة أخرى أو استخدم مشغل البث المباشر.');
+        alert('⚠️ تعذر التحميل (رمز الخطأ: ' + xhr.status + ')، حاول مرة أخرى.');
       }
     };
     xhr.onerror = function() {
       dlBtn.disabled = false;
       dlBtn.textContent = '📥 إعادة محاولة التحميل';
-      alert('⚠️ تعذر الاتصال بسيرفر التحميل، تأكد من الشبكة وحاول مجدداً.');
+      alert('⚠️ تعذر الاتصال بالسيرفر، تأكد من الشبكة وحاول مجدداً.');
     };
     xhr.send();
   };
@@ -127,6 +133,6 @@
       });
   };
 
-  if (typeof updateReciterAudio === 'function') updateReciterAudio();
+  if (typeof window.updateReciterAudio === 'function') window.updateReciterAudio();
   if (typeof refreshAdhanOfflineStatus === 'function') refreshAdhanOfflineStatus();
 })();
