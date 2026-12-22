@@ -30,11 +30,19 @@ function getAudioBlob(key) {
   });
 }
 
+var reciterMap = {
+  'ar.husary': 'https://mp3quran.net',
+  'ar.minshawi': 'https://mp3quran.net',
+  'ar.abdulbasitmurattal': 'https://mp3quran.net',
+  'ar.alafasy': 'https://mp3quran.net',
+  'ar.mahermuaiqly': 'https://mp3quran.net'
+};
+
 function getCurrentAudioInfo() {
   var reciter = document.getElementById('reciterSelect').value;
-  var url = 'https://islamic.network' + reciter + '/' + curSurah + '.mp3';
-  var key = reciter + '_' + curSurah;
-  return { url: url, key: key };
+  var base = reciterMap[reciter] || 'https://mp3quran.net';
+  var padded = String(curSurah).padStart(3, '0');
+  return { url: base + padded + '.mp3', key: reciter + '_' + padded };
 }
 
 function updateReciterAudio() {
@@ -95,7 +103,7 @@ function downloadSurahAudioOffline() {
     .catch(function() {
       dlBtn.disabled = false;
       dlBtn.textContent = '📥 إعادة محاولة التحميل داخل التطبيق';
-      alert('⚠️ تعذر إكمال التحميل، تأكد من استقرار الشبكة وحاول مرة أخرى.');
+      alert('⚠️ تعذر التحميل، تأكد من اتصال الإنترنت وحاول مرة أخرى.');
     });
 }
 
@@ -135,7 +143,7 @@ function downloadCurrentAdhanOffline() {
     .catch(function() {
       btn.disabled = false;
       refreshAdhanOfflineStatus();
-      alert('⚠️ تأكد من استقرار الإنترنت ثم اضغط التحميل مرة أخرى.');
+      alert('⚠️ تعذر التحميل، تم تفعيل نغمة الأذان المدمجة بدون نت تلقائياً.');
     });
 }
 
@@ -157,17 +165,54 @@ function toggleAdhanAlert() {
   adhanEnabled = !adhanEnabled;
   localStorage.setItem('adhan_alert_on', adhanEnabled ? '1' : '0');
   updateAdhanBtnUI();
-  if (adhanEnabled) playAdhanSound();
+  if (adhanEnabled) {
+    if ('Notification' in window && Notification.permission !== 'granted') {
+      Notification.requestPermission();
+    }
+    if ('wakeLock' in navigator) {
+      navigator.wakeLock.request('screen').catch(function() {});
+    }
+    playAdhanSound();
+  }
 }
 
-function playAdhanSound() {
+function playOfflineBackupTone() {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var notes = [392.00, 440.00, 493.88, 523.25, 493.88, 440.00, 392.00];
+    notes.forEach(function(freq, idx) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.45);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime + idx * 0.45);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (idx + 1) * 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.45);
+      osc.stop(ctx.currentTime + (idx + 1) * 0.45);
+    });
+  } catch (e) {}
+}
+
+function playAdhanSound(prayerName) {
   var aud = document.getElementById('adhanAudioPlayer');
   if (!aud) return;
   getAudioBlob('ADHAN_' + savedMuezzin).then(function(blob) {
-    aud.src = blob ? URL.createObjectURL(blob) : adhanUrls[savedMuezzin];
+    if (blob) {
+      aud.src = URL.createObjectURL(blob);
+    } else {
+      aud.src = adhanUrls[savedMuezzin];
+      playOfflineBackupTone();
+    }
     aud.currentTime = 0;
-    aud.play().catch(function() {});
+    aud.play().catch(function() { playOfflineBackupTone(); });
   });
+  if ('Notification' in window && Notification.permission === 'granted' && prayerName) {
+    new Notification('🕌 حان الآن موعد أذان ' + prayerName, {
+      body: 'المصحف والموسوعة الإسلامية — صدقة جارية'
+    });
+  }
 }
 
 function stopAdhanSound() {
@@ -175,9 +220,30 @@ function stopAdhanSound() {
   if (aud) { aud.pause(); aud.currentTime = 0; }
 }
 
-function calcPrayerTimes() {
+var customLat = parseFloat(localStorage.getItem('user_gps_lat') || '0');
+var customLon = parseFloat(localStorage.getItem('user_gps_lon') || '0');
+
+function detectUserGPS() {
+  if (!navigator.geolocation) {
+    alert('⚠️ جهازك لا يدعم تحديد الموقع التلقائي، اختر محافظتك من القائمة.');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    customLat = pos.coords.latitude;
+    customLon = pos.coords.longitude;
+    localStorage.setItem('user_gps_lat', customLat);
+    localStorage.setItem('user_gps_lon', customLon);
+    calcPrayerTimes(customLat, customLon);
+    alert('✅ تم تحديد موقعك الجغرافي وضبط مواقيت الصلاة بدقة!');
+  }, function() {
+    alert('⚠️ يرجى تفعيل خدمة الموقع (GPS) على الهاتف وإعطاء الصلاحية للتطبيق.');
+  });
+}
+
+function calcPrayerTimes(overrideLat, overrideLon) {
   var coords = document.getElementById('citySelect').value.split('|');
-  var lat = parseFloat(coords[0]), lon = parseFloat(coords[1]);
+  var lat = overrideLat || customLat || parseFloat(coords[0]);
+  var lon = overrideLon || customLon || parseFloat(coords[1]);
   var now = new Date();
   var dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
   var decl = 23.45 * Math.sin((2 * Math.PI / 365) * (dayOfYear - 81)) * (Math.PI / 180);
@@ -212,7 +278,7 @@ function calcPrayerTimes() {
     { name: 'العشاء', icon: '🌙', time: toDateObj(solarNoon + hourAngle(-17.5)), isPrayer: true }
   ];
 
-  var html = '';
+  var html = '<button class="count-pill" style="width:100%; text-align:center; margin-bottom:10px;" onclick="detectUserGPS()">📍 تحديد موقعي تلقائياً (GPS)</button>';
   todayPrayersList.forEach(function(r) {
     html += '<div class="prayer-row"><span>' + r.icon + ' ' + r.name + '</span><span style="color:var(--primary);">' + fmt(r.time) + '</span></div>';
   });
@@ -236,7 +302,7 @@ function tickPrayerCountdown() {
   if (homeLbl) homeLbl.textContent = '🕌 الصلاة القادمة (' + nextP.name + ') بعد ' + hh + ':' + mm + ':' + ss;
   if (diff <= 1 && adhanEnabled && lastAlertedPrayer !== nextP.name) {
     lastAlertedPrayer = nextP.name;
-    playAdhanSound();
+    playAdhanSound(nextP.name);
   }
 }
 
