@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mushaf-full-offline-v5';
+const CACHE_NAME = 'mushaf-gold-final-v7';
 const OFFLINE_ASSETS = [
   './',
   './index.html',
